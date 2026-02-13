@@ -1,0 +1,399 @@
+# ========================================
+# AI 长篇玄幻小说创作系统 - Prometheus 告警规则
+# ========================================
+
+groups:
+  # ========================================
+  # 系统可用性告警
+  # ========================================
+  - name: system_availability
+    interval: 30s
+    rules:
+      # 服务宕机告警
+      - alert: ServiceDown
+        expr: up{job=~"backend-api|celery-workers|postgres|redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "服务 {{ $labels.job }} 宕机"
+          description: "{{ $labels.job }} 服务已宕机超过 1 分钟"
+          runbook_url: "https://docs.novel-ai.internal/runbooks/service-down"
+
+      # 高错误率告警
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[5m])) by (service)
+          /
+          sum(rate(http_requests_total[5m])) by (service)
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          category: quality
+        annotations:
+          summary: "{{ $labels.service }} 错误率过高"
+          description: "{{ $labels.service }} 错误率超过 5%，当前值: {{ $value | humanizePercentage }}"
+
+  # ========================================
+  # 引擎执行告警
+  # ========================================
+  - name: engine_performance
+    interval: 30s
+    rules:
+      # 引擎执行超时告警
+      - alert: EngineExecutionTimeout
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(engine_execution_duration_seconds_bucket{engine_id=~"M01|M02|M03|M13|M14"}[5m])) by (engine_id, le)
+          ) > 300
+        for: 5m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "引擎 {{ $labels.engine_id }} 执行时间过长"
+          description: "引擎 {{ $labels.engine_id }} P95 执行时间超过 5 分钟，当前: {{ $value | humanizeDuration }}"
+
+      # 引擎执行失败告警
+      - alert: EngineExecutionFailure
+        expr: |
+          sum(rate(engine_executions_total{status="failed"}[5m])) by (engine_id)
+          /
+          sum(rate(engine_executions_total[5m])) by (engine_id)
+          > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          category: quality
+        annotations:
+          summary: "引擎 {{ $labels.engine_id }} 失败率过高"
+          description: "引擎 {{ $labels.engine_id }} 失败率超过 10%，当前: {{ $value | humanizePercentage }}"
+
+  # ========================================
+  # 章节生成告警
+  # ========================================
+  - name: chapter_generation
+    interval: 30s
+    rules:
+      # 章节生成耗时告警
+      - alert: ChapterGenerationSlow
+        expr: |
+          histogram_quantile(0.95,
+            rate(chapter_generation_duration_seconds_bucket[10m])
+          ) > 180
+        for: 10m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "章节生成速度过慢"
+          description: "P95 章节生成时间超过 3 分钟，当前: {{ $value | humanizeDuration }}"
+
+      # 章节生成失败告警
+      - alert: ChapterGenerationFailureRate
+        expr: |
+          sum(rate(chapter_generations_total{status="failed"}[10m]))
+          /
+          sum(rate(chapter_generations_total[10m]))
+          > 0.05
+        for: 10m
+        labels:
+          severity: warning
+          category: quality
+        annotations:
+          summary: "章节生成失败率过高"
+          description: "章节生成失败率超过 5%，当前: {{ $value | humanizePercentage }}"
+
+      # 待生成章节积压告警
+      - alert: ChapterBacklog
+        expr: chapter_queue_size > 100
+        for: 15m
+        labels:
+          severity: info
+          category: capacity
+        annotations:
+          summary: "章节生成队列积压"
+          description: "待生成章节超过 100 章，当前: {{ $value }}"
+
+  # ========================================
+  # LLM 调用告警
+  # ========================================
+  - name: llm_usage
+    interval: 30s
+    rules:
+      # LLM 响应时间告警
+      - alert: LLMResponseSlow
+        expr: |
+          histogram_quantile(0.95,
+            rate(llm_request_duration_seconds_bucket[5m])
+          ) > 30
+        for: 5m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "LLM 响应时间过长"
+          description: "LLM P95 响应时间超过 30 秒，当前: {{ $value | humanizeDuration }}"
+
+      # LLM 调用失败告警
+      - alert: LLMHighFailureRate
+        expr: |
+          sum(rate(llm_requests_total{status="error"}[5m]))
+          /
+          sum(rate(llm_requests_total[5m]))
+          > 0.05
+        for: 3m
+        labels:
+          severity: warning
+          category: quality
+        annotations:
+          summary: "LLM 调用失败率过高"
+          description: "LLM 调用失败率超过 5%，当前: {{ $value | humanizePercentage }}"
+
+      # 日成本预算告警
+      - alert: DailyCostBudgetWarning
+        expr: |
+          sum(increase(llm_cost_total[1h])) * 24
+          > 0.9 * 100
+        for: 5m
+        labels:
+          severity: warning
+          category: cost
+        annotations:
+          summary: "日成本预算即将超限"
+          description: "预计日成本超过预算的 90%"
+
+      # 日成本预算严重告警
+      - alert: DailyCostBudgetCritical
+        expr: |
+          sum(increase(llm_cost_total[1h])) * 24
+          > 1.0 * 100
+        for: 1m
+        labels:
+          severity: critical
+          category: cost
+        annotations:
+          summary: "日成本预算已超限"
+          description: "预计日成本已超过预算"
+
+  # ========================================
+  # 质量审核告警
+  # ========================================
+  - name: quality_assurance
+    interval: 30s
+    rules:
+      # 质量不合格率告警
+      - alert: QualityFailureRateHigh
+        expr: |
+          sum(rate(quality_checks_total{status="failed"}[15m]))
+          /
+          sum(rate(quality_checks_total[15m]))
+          > 0.15
+        for: 15m
+        labels:
+          severity: warning
+          category: quality
+        annotations:
+          summary: "质量审核失败率过高"
+          description: "质量审核失败率超过 15%，当前: {{ $value | humanizePercentage }}"
+
+      # 重写次数过多告警
+      - alert: HighRewriteRate
+        expr: |
+          sum(rate(chapter_rewrites_total[15m]))
+          /
+          sum(rate(chapter_generations_total[15m]))
+          > 1.5
+        for: 15m
+        labels:
+          severity: warning
+          category: quality
+        annotations:
+          summary: "章节重写率过高"
+          description: "平均重写次数超过 1.5 次，当前: {{ $value }}"
+
+  # ========================================
+  # 数据库告警
+  # ========================================
+  - name: database_health
+    interval: 30s
+    rules:
+      # PostgreSQL 连接池告警
+      - alert: PostgresHighConnectionUsage
+        expr: |
+          sum(pg_stat_database_numbackends{datname="novel_ai"})
+          /
+          sum(pg_settings_max_connections)
+          > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          category: capacity
+        annotations:
+          summary: "PostgreSQL 连接池使用率过高"
+          description: "连接池使用率超过 80%，当前: {{ $value | humanizePercentage }}"
+
+      # 慢查询告警
+      - alert: PostgresSlowQueries
+        expr: |
+          sum(rate(pg_stat_statements_calls_total{mean_exec_time_ms > 1000}[5m])) by (datname)
+          > 10
+        for: 5m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "PostgreSQL 慢查询过多"
+          description: "数据库 {{ $labels.datname }} 有超过 10 个慢查询/秒"
+
+      # 向量索引性能告警
+      - alert: VectorSearchSlow
+        expr: |
+          histogram_quantile(0.95,
+            rate(vector_search_duration_seconds_bucket[5m])
+          ) > 2
+        for: 5m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "向量搜索速度过慢"
+          description: "P95 向量搜索时间超过 2 秒，当前: {{ $value | humanizeDuration }}"
+
+  # ========================================
+  # Redis 告警
+  # ========================================
+  - name: redis_health
+    interval: 30s
+    rules:
+      # Redis 内存使用告警
+      - alert: RedisHighMemoryUsage
+        expr: |
+          redis_memory_used_bytes
+          /
+          redis_memory_max_bytes
+          > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          category: capacity
+        annotations:
+          summary: "Redis 内存使用率过高"
+          description: "Redis 内存使用率超过 90%，当前: {{ $value | humanizePercentage }}"
+
+      # Redis 连接数告警
+      - alert: RedisHighConnectionCount
+        expr: redis_connected_clients > redis_connected_clients_max * 0.8
+        for: 5m
+        labels:
+          severity: warning
+          category: capacity
+        annotations:
+          summary: "Redis 连接数过多"
+          description: "Redis 连接数超过最大值的 80%，当前: {{ $value }}"
+
+      # Redis 缓存命中率告警
+      - alert: RedisLowCacheHitRate
+        expr: |
+          sum(rate(redis_keyspace_hits[5m]))
+          /
+          (sum(rate(redis_keyspace_hits[5m])) + sum(rate(redis_keyspace_misses[5m])))
+          < 0.8
+        for: 10m
+        labels:
+          severity: info
+          category: performance
+        annotations:
+          summary: "Redis 缓存命中率低"
+          description: "缓存命中率低于 80%，当前: {{ $value | humanizePercentage }}"
+
+  # ========================================
+  # Celery 任务告警
+  # ========================================
+  - name: celery_tasks
+    interval: 30s
+    rules:
+      # Celery 任务队列积压告警
+      - alert: CeleryQueueBacklog
+        expr: sum(celery_queue_length) by (queue) > 500
+        for: 10m
+        labels:
+          severity: warning
+          category: capacity
+        annotations:
+          summary: "Celery 队列 {{ $labels.queue }} 积压"
+          description: "队列 {{ $labels.queue }} 待处理任务超过 500 个"
+
+      # Celery 任务失败率告警
+      - alert: CeleryHighFailureRate
+        expr: |
+          sum(rate(celery_task_errors_total[5m])) by (worker)
+          /
+          sum(rate(celery_tasks_total[5m])) by (worker)
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          category: quality
+        annotations:
+          summary: "Worker {{ $labels.worker }} 任务失败率过高"
+          description: "Worker {{ $labels.worker }} 失败率超过 5%，当前: {{ $value | humanizePercentage }}"
+
+      # Celery Worker 死亡告警
+      - alert: CeleryWorkerDown
+        expr: up{job="celery-workers"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "Celery Worker 宕机"
+          description: "Celery Worker 已停止响应"
+
+  # ========================================
+  # 容器资源告警
+  # ========================================
+  - name: container_resources
+    interval: 30s
+    rules:
+      # 容器 CPU 使用率告警
+      - alert: ContainerHighCPUUsage
+        expr: |
+          sum(rate(container_cpu_usage_seconds_total{name!=""}[5m])) by (name)
+          /
+          sum(container_spec_cpu_quota{name!=""} / container_spec_cpu_period{name!=""}) by (name)
+          > 0.9
+        for: 10m
+        labels:
+          severity: warning
+          category: capacity
+        annotations:
+          summary: "容器 {{ $labels.name }} CPU 使用率过高"
+          description: "容器 CPU 使用率超过 90%，当前: {{ $value | humanizePercentage }}"
+
+      # 容器内存使用率告警
+      - alert: ContainerHighMemoryUsage
+        expr: |
+          sum(container_memory_working_set_bytes{name!=""}) by (name)
+          /
+          sum(container_spec_memory_limit_bytes{name!=""}) by (name)
+          > 0.9
+        for: 10m
+        labels:
+          severity: warning
+          category: capacity
+        annotations:
+          summary: "容器 {{ $labels.name }} 内存使用率过高"
+          description: "容器内存使用率超过 90%，当前: {{ $value | humanizePercentage }}"
+
+      # 容器 OOMKilled 告警
+      - alert: ContainerOOMKilled
+        expr: increase(container_oom_events_total[5m]) > 0
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "容器 {{ $labels.name }} 发生 OOM"
+          description: "容器 {{ $labels.name }} 因内存不足被杀死"

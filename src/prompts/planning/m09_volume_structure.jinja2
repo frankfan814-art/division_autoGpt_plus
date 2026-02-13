@@ -1,0 +1,30 @@
+## 任务：分卷结构设计
+
+规划剧情单元，确保2000章的结构完整。
+
+### 时间轴参考
+
+{% if timeline %}
+- **关键里程碑**：{{ timeline.data.milestone_chapters | join(', ') }}
+{% endif %}
+
+### 输出格式
+
+```json
+{
+  "version": "1.0",
+  "data": {
+    "volumes": [
+      {
+        "id": "v1",
+        "name": "第一卷名称",
+        "chapter_range": [1, 400],
+        "main_arc": "主线剧情",
+        "key_events": ["事件1", "事件2"],
+        "climax_chapter": 400
+      }
+    ],
+    "total_volumes": 5
+  }
+}
+```

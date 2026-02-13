@@ -1,0 +1,72 @@
+## 任务：人物状态机设计
+
+追踪角色属性和关系变化，为章节生成提供角色状态基础。
+
+### 输入信息
+
+{% if factions and factions.get('data') %}
+### 势力关系
+{% set fs_data = factions.get('data', factions) %}
+{% set factions_list = fs_data.get('factions', []) %}
+{% if factions_list %}
+- **势力列表**：{{ factions_list | map(attribute='name') | join('、') }}
+{% endif %}
+{% endif %}
+
+{% if volume_structure and volume_structure.get('data') %}
+### 分卷结构
+{% set vs_data = volume_structure.get('data', volume_structure) %}
+{% set volumes = vs_data.get('volumes', []) %}
+{% if volumes %}
+- **总卷数**：{{ volumes | length }}
+- **分卷概览**：
+{% for volume in volumes[:3] %}
+  - 第{{ volume.get('volume_number', loop.index) }}卷：{{ volume.get('title', '未命名') }} (第{{ volume.get('start_chapter', 1) }}-{{ volume.get('end_chapter', 10) }}章)
+{% endfor %}
+{% endif %}
+{% endif %}
+
+### 输出格式
+
+生成详细的人物状态机，包含主角及重要配角的状态、属性、关系和成长路径。
+
+```json
+{
+  "data": {
+    "characters": [
+      {
+        "name": "主角名称",
+        "role": "protagonist",
+        "attributes": {
+          "cultivation_level": "炼气期一层",
+          "health": 100,
+          "mood": "normal"
+        },
+        "relationships": [
+          {
+            "target": "角色名",
+            "type": "师徒/敌对/友好",
+            "strength": 80
+          }
+        ],
+        "active_goals": [
+          {
+            "goal": "目标描述",
+            "priority": "high",
+            "expected_chapter": 5
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### 创作要求
+
+1. **主角状态**：包含初始境界、健康值、情绪状态
+2. **关系网络**：定义与其他角色的关系类型和强度
+3. **目标设定**：短期和长期目标，关联到预期章节
+4. **配角管理**：重要配角也需要基本状态定义
+
+请开始设计人物状态机。

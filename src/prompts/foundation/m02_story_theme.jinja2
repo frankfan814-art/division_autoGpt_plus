@@ -1,0 +1,220 @@
+## 任务：故事核心生成
+
+根据项目配置和用户偏好，生成完整的故事核心，包括主题、冲突、角色弧光、最终Boss等。
+
+### 项目配置（来自 M01）
+
+{% if project_config %}
+- **题材**：{{ project_config.data.genre.primary }} / {{ project_config.data.genre.secondary }}
+- **目标受众**：{{ project_config.data.target_audience.age_range }} {{ project_config.data.target_audience.gender }}
+- **基调**：{{ project_config.data.style.tone }}
+- **篇幅**：{{ project_config.data.scale.total_chapters }}章 × {{ project_config.data.scale.words_per_chapter }}字
+- **创新点**：
+  {% for innovation in project_config.data.innovation_points %}
+  - {{ innovation.name }}：{{ innovation.description }}
+  {% endfor %}
+{% else %}
+项目配置缺失，请先运行 M01 引擎。
+{% endif %}
+
+### 用户偏好（可选）
+
+{% if theme_preferences %}
+- **核心主题**：{{ theme_preferences.central_theme | default('自动选择') }}
+- **情感基调**：{{ theme_preferences.tone | default('根据题材确定') }}
+{% endif %}
+
+### 输出要求
+
+请生成完整的故事核心，包含以下内容：
+
+#### 1. 主题集合 (theme_set)
+- **primary**: 核心主题（逆天改命、守护所爱、探索真理、复仇雪恨等）
+- **secondary**: 1-2个次要主题（爱情、友情、师徒、宿命等）
+- **consistency**: 主题一致性评分
+
+#### 2. 冲突结构 (conflict_structure)
+- **external**: 外部冲突（与谁对立、为什么对立）
+- **internal**: 内部冲突（内心挣扎、价值观冲突）
+- **relationship**: 内外冲突的关联
+- **escalation**: 冲突升级路径（5个等级）
+
+#### 3. 主角弧光 (protagonist_arc)
+- **start_state**: 初始状态（身份、性格、目标）
+- **goal_state**: 目标状态（最终成就）
+- **phases**: 三阶段成长（觉醒、冲突、超越）
+- **turning_points**: 5-7个关键转折点
+
+#### 4. 最终Boss (final_boss)
+- **name**: 名字和称号
+- **opposition**: 对立关系（镜像型/宿敌/体制/超然）
+- **power**: 力量描述
+- **motivation**: 动机与理念
+- **encounters**: 对抗历史（初遇、中期、最终）
+
+#### 5. 推进阶段 (progression_stages)
+- 5-7个推进阶段
+- 每阶段包含：目标、障碍、成长、主题体现、过渡触发
+
+### 输出格式
+
+```json
+{
+  "version": "1.0",
+  "data": {
+    "theme_set": {
+      "primary": {
+        "name": "主题名称",
+        "description": "详细描述",
+        "keywords": ["关键词1", "关键词2", "关键词3"],
+        "value_statement": "价值陈述（一句话）",
+        "philosophical_question": "哲学问题",
+        "opposite": "对立主题名称"
+      },
+      "secondary": [
+        {
+          "name": "次要主题名称",
+          "description": "描述"
+        }
+      ],
+      "consistency": {
+        "score": 0.9,
+        "issues": []
+      }
+    },
+    "conflict_structure": {
+      "external": {
+        "type": "organization",
+        "antagonist": "对立者描述",
+        "conflict_points": ["冲突点1", "冲突点2", "冲突点3"]
+      },
+      "internal": {
+        "type": "belief",
+        "description": "内心冲突描述",
+        "opposing_elements": ["对立元素1", "对立元素2"]
+      },
+      "relationship": "内外冲突的关联描述",
+      "escalation": [
+        {
+          "level": 1,
+          "chapter": 50,
+          "trigger": "触发事件",
+          "escalation": "升级方式",
+          "stakes": "赌注提高"
+        }
+      ]
+    },
+    "protagonist_arc": {
+      "start_state": {
+        "identity": "初始身份",
+        "personality": "性格特点",
+        "goal": "初始目标"
+      },
+      "goal_state": {
+        "identity": "最终身份",
+        "achievement": "最终成就"
+      },
+      "phases": {
+        "awakening": {
+          "chapter_range": [1, 400],
+          "objective": "阶段目标",
+          "trigger_event": "触发事件",
+          "internal_change": "内心变化",
+          "milestone": "里程碑"
+        },
+        "conflict": {
+          "chapter_range": [401, 1600],
+          "objective": "阶段目标",
+          "challenges": ["挑战1", "挑战2"],
+          "growth": "成长描述"
+        },
+        "transcendence": {
+          "chapter_range": [1601, 2000],
+          "objective": "阶段目标",
+          "realization": "顿悟",
+          "transcendence": "超越"
+        }
+      },
+      "turning_points": [
+        {
+          "chapter": 100,
+          "event": "事件描述",
+          "impact": "影响",
+          "before": "转折前",
+          "after": "转折后"
+        }
+      ]
+    },
+    "final_boss": {
+      "name": "名字",
+      "title": "称号",
+      "opposition": {
+        "theme": "对立主题",
+        "type": "mirror"
+      },
+      "power": {
+        "final_level": "力量描述",
+        "special_abilities": ["能力1", "能力2"]
+      },
+      "motivation": {
+        "primary": "主要动机",
+        "philosophy": "哲学理念"
+      },
+      "encounters": {
+        "first_encounter": {
+          "chapter": 300,
+          "outcome": "相遇结果",
+          "impression": "给主角的印象"
+        },
+        "middle_encounters": [
+          {
+            "chapter": 800,
+            "outcome": "对抗结果"
+          }
+        ],
+        "final_encounter": {
+          "chapter": 1900,
+          "description": "最终对决"
+        }
+      },
+      "depth": {
+        "sympathetic": false,
+        "complexity": 0.8
+      }
+    },
+    "progression_stages": [
+      {
+        "id": "ps-1",
+        "stage_number": 1,
+        "name": "初入江湖",
+        "chapter_range": [1, 300],
+        "objective": "核心目标",
+        "obstacles": {
+          "primary": "主要障碍",
+          "secondary": ["次要障碍1", "次要障碍2"]
+        },
+        "growth": {
+          "power": "力量提升",
+          "connections": "人脉拓展",
+          "knowledge": "认知增长"
+        },
+        "theme_reflection": "主题体现",
+        "transition": {
+          "trigger": "触发事件",
+          "next_stage_id": "ps-2"
+        }
+      }
+    ]
+  }
+}
+```
+
+### 创作原则
+
+1. **主题明确**：核心主题要简洁有力，贯穿全书
+2. **冲突立体**：内外冲突交织，相互映衬
+3. **成长合理**：主角弧光要有迹可循，水到渠成
+4. **Boss深度**：最终Boss要有哲学对立，非纯粹恶人
+5. **节奏把控**：推进阶段层层递进，高潮迭起
+
+请开始生成故事核心。

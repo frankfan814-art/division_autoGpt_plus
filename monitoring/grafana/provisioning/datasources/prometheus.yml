@@ -1,0 +1,57 @@
+# ========================================
+# Grafana Datasource Provisioning
+# ========================================
+
+apiVersion: 1
+
+datasources:
+  # Prometheus 数据源
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
+    jsonData:
+      httpMethod: POST
+      timeInterval: 15s
+      customQueryParameters: ""
+      # Prometheus 查询编辑器设置
+      exemplarTraceIdDestinations:
+        - datasourceUid: jaeger
+          name: trace_id
+    # 可选：添加认证
+    # basicAuth: false
+    # basicAuthUser: ""
+    # secureJsonData:
+    #   basicAuthPassword: ""
+
+  # PostgreSQL 数据源（可选，用于直接查询数据库）
+  - name: PostgreSQL
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    database: novel_ai
+    user: postgres
+    editable: true
+    jsonData:
+      sslmode: disable
+      maxOpenConns: 10
+      maxIdleConns: 2
+      connMaxLifetime: 14400
+      postgresVersion: 150000
+      timescaledb: false
+    secureJsonData:
+      password: postgres
+
+  # Redis 数据源（可选，用于 Redis 监控）
+  - name: Redis
+    type: redis
+    access: proxy
+    url: redis:6379
+    editable: true
+    jsonData:
+      pool: 0
+      tlsAuth: false
+      tlsSkipVerify: false
+      clientSeparator: ""

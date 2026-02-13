@@ -1,0 +1,195 @@
+{
+  "test_summary": {
+    "report_date": "2026-02-09",
+    "project": "AI 长篇玄幻小说创作系统",
+    "path": "/Users/fanhailiang/Desktop/ai/division_autoGpt_plus",
+    "environment": {
+      "python_version": "3.12.2",
+      "pytest_version": "9.0.2",
+      "database": "SQLite (in-memory)",
+      "redis": "Mock",
+      "llm_api": "Mock"
+    },
+    "overall_results": {
+      "total_tests": 244,
+      "passed": 124,
+      "failed": 102,
+      "errors": 9,
+      "skipped": 9,
+      "pass_rate": "50.8%",
+      "execution_time": "471.17s"
+    },
+    "by_test_type": [
+      {
+        "type": "单元测试",
+        "file": "tests/unit/",
+        "passed": 71,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "total": 72,
+        "pass_rate": "98.6%",
+        "execution_time": "108.18s",
+        "status": "优秀"
+      },
+      {
+        "type": "模块测试",
+        "file": "tests/modules/",
+        "passed": 3,
+        "failed": 58,
+        "errors": 9,
+        "skipped": 9,
+        "total": 79,
+        "pass_rate": "3.8%",
+        "execution_time": "3.46s",
+        "status": "严重不足"
+      },
+      {
+        "type": "集成测试",
+        "file": "tests/integration/",
+        "passed": 50,
+        "failed": 40,
+        "errors": 0,
+        "skipped": 0,
+        "total": 90,
+        "pass_rate": "55.6%",
+        "execution_time": "43.11s",
+        "status": "需要改进"
+      },
+      {
+        "type": "E2E 测试",
+        "file": "tests/e2e/",
+        "passed": 0,
+        "failed": 3,
+        "errors": 0,
+        "skipped": 0,
+        "total": 3,
+        "pass_rate": "0%",
+        "execution_time": "13.69s",
+        "status": "阻塞"
+      }
+    ],
+    "coverage": {
+      "overall": "47.34%",
+      "covered_lines": 5629,
+      "total_lines": 11891,
+      "html_report": "htmlcov/index.html",
+      "by_module": [
+        {"module": "api", "estimated_coverage": "50%", "status": "部分覆盖"},
+        {"module": "services", "estimated_coverage": "45%", "status": "需要补充"},
+        {"module": "engines", "estimated_coverage": "25%", "status": "严重不足"},
+        {"module": "models", "estimated_coverage": "60%", "status": "基本覆盖"},
+        {"module": "validators", "estimated_coverage": "70%", "status": "良好"},
+        {"module": "schemas", "estimated_coverage": "40%", "status": "需要改进"},
+        {"module": "utils", "estimated_coverage": "35%", "status": "需要补充"}
+      ]
+    },
+    "failure_analysis": {
+      "by_category": [
+        {"category": "API 序列化不一致", "count": 30, "percentage": "29%", "priority": "P0"},
+        {"category": "引擎基类变更", "count": 25, "percentage": "25%", "priority": "P1"},
+        {"category": "测试用例过时", "count": 20, "percentage": "20%", "priority": "P1"},
+        {"category": "依赖注入问题", "count": 15, "percentage": "15%", "priority": "P2"},
+        {"category": "其他", "count": 12, "percentage": "11%", "priority": "P3"}
+      ],
+      "top_failing_tests": [
+        {"test": "test_engine_metadata", "occurrences": 12, "affected_modules": ["M01-M14"]},
+        {"test": "test_execute_success", "occurrences": 10, "affected_modules": ["M01-M12"]},
+        {"test": "test_validate_output", "occurrences": 8, "affected_modules": ["M01-M14"]},
+        {"test": "test_get_template_variables", "occurrences": 7, "affected_modules": ["M01-M14"]},
+        {"test": "test_complete_auth_flow", "occurrences": 3, "affected_modules": ["E2E"]}
+      ]
+    },
+    "action_items": {
+      "immediate": [
+        {
+          "priority": "P0",
+          "task": "修复 API 序列化问题",
+          "affected_tests": 30,
+          "estimated_effort": "1 小时",
+          "files": ["tests/e2e/test_e2e.py", "tests/integration/test_api_integration.py"]
+        },
+        {
+          "priority": "P0",
+          "task": "修复 Token 计数测试",
+          "affected_tests": 1,
+          "estimated_effort": "5 分钟",
+          "files": ["tests/unit/test_token_counter.py"]
+        },
+        {
+          "priority": "P0",
+          "task": "修复 Deprecation 警告",
+          "affected_tests": 0,
+          "estimated_effort": "30 分钟",
+          "files": ["src/services/state_writeback.py", "src/utils/security.py"]
+        }
+      ],
+      "short_term": [
+        {
+          "priority": "P1",
+          "task": "统一引擎 ID 命名",
+          "affected_tests": 58,
+          "estimated_effort": "2 小时",
+          "files": ["tests/modules/*/unit/*.py"]
+        },
+        {
+          "priority": "P1",
+          "task": "添加 validate_output 方法",
+          "affected_tests": 25,
+          "estimated_effort": "1 小时",
+          "files": ["src/engines/base.py"]
+        },
+        {
+          "priority": "P1",
+          "task": "更新 parse_output 签名",
+          "affected_tests": 15,
+          "estimated_effort": "30 分钟",
+          "files": ["tests/modules/*/unit/*.py"]
+        }
+      ],
+      "medium_term": [
+        {
+          "priority": "P2",
+          "task": "补充引擎流水线测试",
+          "affected_tests": 0,
+          "estimated_effort": "1 周",
+          "files": ["tests/pipelines/"]
+        },
+        {
+          "priority": "P2",
+          "task": "添加性能基准测试",
+          "affected_tests": 0,
+          "estimated_effort": "3 天",
+          "files": ["tests/benchmarks/"]
+        },
+        {
+          "priority": "P2",
+          "task": "提高覆盖率到 70%",
+          "affected_tests": 0,
+          "estimated_effort": "2 周",
+          "files": ["tests/"]
+        }
+      ]
+    },
+    "quick_fix_commands": {
+      "fix_api_serialization": "find tests -name '*.py' -exec sed -i '' -e 's/\"access_token\"/\"accessToken\"/g' -e 's/\"token_type\"/\"tokenType\"/g' {} \\;",
+      "run_unit_tests": "pytest tests/unit/ -v",
+      "run_e2e_tests": "pytest tests/e2e/ -v",
+      "check_coverage": "pytest --cov=src --cov-report=html",
+      "run_failed_only": "pytest --lf"
+    },
+    "targets": {
+      "current": {"pass_rate": "50.8%", "coverage": "47.34%"},
+      "week_1": {"pass_rate": "90%", "coverage": "50%"},
+      "month_1": {"pass_rate": "95%", "coverage": "70%"},
+      "month_3": {"pass_rate": "98%", "coverage": "80%"}
+    },
+    "recommendations": [
+      "立即修复 API 序列化问题，这是 E2E 测试阻塞的主要原因",
+      "统一引擎测试框架，减少重复代码",
+      "添加测试工厂类和 Mock 工具，简化测试编写",
+      "实施测试金字塔策略，增加单元测试比例",
+      "建立质量门禁，确保覆盖率持续提升"
+    ]
+  }
+}

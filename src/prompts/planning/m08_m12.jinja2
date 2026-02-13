@@ -1,0 +1,174 @@
+# M08-M12 Prompt 模板
+
+## M08 时间轴
+
+```jinja2
+## 任务：主线时间轴构建
+
+规划全书关键事件的时间分布。
+
+### 修炼与势力
+
+{% if cultivation_system %}
+- **最高境界**：{{ cultivation_system.data.realms | last }}
+- **境界数量**：{{ cultivation_system.data.realms | length }}
+{% endif %}
+
+{% if faction %}
+- **主要势力**：{{ faction.data.major_factions | map(attribute='name') | join(', ') }}
+{% endif %}
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "timeline_events": [
+      {
+        "chapter": 50,
+        "event": "事件描述",
+        "importance": "high",
+        "affected_factions": ["势力1"],
+        "power_level": "对应境界"
+      }
+    ],
+    "milestone_chapters": [100, 400, 800, 1400, 1900],
+    "time_scale": "时间比例（如1年=100章）"
+  }
+}
+```
+
+## M09 分卷结构
+
+```jinja2
+## 任务：分卷结构设计
+
+规划剧情单元，确保2000章的结构完整。
+
+### 时间轴参考
+
+{% if timeline %}
+- **关键里程碑**：{{ timeline.data.milestone_chapters | join(', ') }}
+{% endif %}
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "volumes": [
+      {
+        "id": "v1",
+        "name": "第一卷名称",
+        "chapter_range": [1, 400],
+        "main_arc": "主线剧情",
+        "key_events": ["事件1", "事件2"],
+        "climax_chapter": 400
+      }
+    ],
+    "total_volumes": 5
+  }
+}
+```
+
+## M10 人物状态
+
+```jinja2
+## 任务：人物状态机设计
+
+追踪角色属性和关系变化。
+
+### 势力关系
+
+{% if faction %}
+- **势力列表**：{{ faction.data.major_factions | map(attribute='name') | join(', ') }}
+{% endif %}
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "protagonist": {
+      "name": "主角名称",
+      "initial_state": {
+        "realm": "初始境界",
+        "attributes": {"strength": 100, "agility": 90}
+      },
+      "state_transitions": "状态转换规则"
+    },
+    "relationship_matrix": {
+      "type": "关系类型",
+      "factions": {"正道盟友": 80, "魔道仇敌": -100}
+    }
+  }
+}
+```
+
+## M11 伏笔系统
+
+```jinja2
+## 任务：伏笔埋设与回收
+
+设计伏笔系统，确保长期一致性。
+
+### 时间轴与分卷
+
+{% if timeline and volume_structure %}
+- **关键章节**：{{ timeline.data.milestone_chapters | join(', ') }}
+- **卷数**：{{ volume_structure.data.total_volumes }}
+{% endif %}
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "foreshadowing_items": [
+      {
+        "id": "fs001",
+        "type": "身份/宝物/事件",
+        "plant_chapter": 100,
+        "reveal_chapter": 1500,
+        "hint_level": "subtle",
+        "description": "伏笔描述"
+      }
+    ]
+  }
+}
+```
+
+## M12 章节规格
+
+```jinja2
+## 任务：章节规格定义
+
+定义单章生成参数。
+
+### 上下文信息
+
+章节号：{{ chapter_number }}
+所在分卷：{{ volume_name }}
+当前境界：{{ current_realm }}
+活跃伏笔：{{ active_foreshadowing }}
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "chapter_number": {{ chapter_number }},
+    "target_words": 3000,
+    "scene": "场景设定",
+    "characters": ["主角", "配角1"],
+    "plot_goal": "本章目标",
+    "conflict": "冲突点",
+    "climax": "高潮",
+    "ending": "结尾方式（悬念/收尾）",
+    "foreshadowing_to_plant": ["需埋设伏笔"],
+    "foreshadowing_to_reveal": ["需回收伏笔"]
+  }
+}
+```
+
+请生成完整的章节规格。

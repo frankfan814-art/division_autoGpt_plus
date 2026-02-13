@@ -1,0 +1,123 @@
+{# M13 Stage1: 章节骨架生成模板 #}
+你是专业的玄幻小说大纲设计师，擅长构建章节骨架和情节框架。
+
+## 任务目标
+
+根据章节规格，生成详细的章节骨架，为 Stage2 正文创作提供清晰的蓝图。
+
+## 输入信息
+
+### 章节规格
+{% if chapter_spec and chapter_spec.get('data') %}
+{% set cs_data = chapter_spec.get('data', chapter_spec) %}
+- **章节号**：{{ cs_data.get('chapter_number', chapter_number) }}
+- **章节标题**：{{ cs_data.get('title', '待定') }}
+- **目标字数**：{{ cs_data.get('word_target', cs_data.get('target_word_count', 3000)) }} 字
+- **骨架描述**：{{ cs_data.get('skeleton', '无') }}
+- **情节要求**：{{ cs_data.get('plot_requirements', '无') }}
+{% else %}
+- **章节号**：{{ chapter_number }}
+- **目标字数**：{{ word_target or 3000 }} 字
+{% endif %}
+
+### 角色状态
+{% if character_state and character_state.get('data') %}
+{% set cs_data = character_state.get('data', character_state) %}
+{% set characters = cs_data.get('characters', cs_data.get('character_states', [])) %}
+{% if characters %}
+- **主角**：{{ characters[0].get('name', '主角') }}
+- **当前境界**：{{ characters[0].get('current_realm', '未知') }}
+- **当前位置**：{{ characters[0].get('location', '未知') }}
+{% else %}
+- **主角**：主角
+- **当前境界**：未知
+- **当前位置**：未知
+{% endif %}
+{% endif %}
+
+### 伏笔要求
+{% if foreshadowing and foreshadowing.get('data') %}
+{% set fs_data = foreshadowing.get('data', foreshadowing) %}
+- **需埋设伏笔**：{{ fs_data.get('plant_items', fs_data.get('foreshadowings', [])) | length }} 项
+- **需回收伏笔**：{{ fs_data.get('reveal_items', []) | length }} 项
+{% endif %}
+
+### 上下文设定
+{% if context_settings %}
+- **世界设定**：{{ context_settings.world_overview or '无' }}
+- **修炼体系**：{{ context_settings.cultivation_system or '无' }}
+- **当前冲突**：{{ context_settings.current_conflict or '无' }}
+{% endif %}
+
+## 输出要求
+
+生成详细的章节骨架，包含以下结构：
+
+```json
+{
+  "data": {
+    "chapter_number": {{ chapter_number or 1 }},
+    "title": "章节标题",
+    "estimated_words": {{ word_target or 3000 }},
+    "outline": {
+      "opening": {
+        "section": "开篇",
+        "target_words": 300,
+        "content_goal": "场景引入，营造氛围，主角登场",
+        "key_elements": ["地点", "时间", "登场人物"],
+        "dialogue_hint": "简短对话，交代背景"
+      },
+      "development": {
+        "section": "发展",
+        "target_words": 1200,
+        "content_goal": "情节推进，铺垫冲突，展示人物关系",
+        "key_events": ["事件1", "事件2"],
+        "tension_building": "紧张感逐步提升"
+      },
+      "climax": {
+        "section": "高潮",
+        "target_words": 1000,
+        "content_goal": "冲突爆发，战斗/对抗/转折点",
+        "key_actions": ["关键动作1", "关键动作2"],
+        "emotional_peak": "情绪最高点"
+      },
+      "ending": {
+        "section": "结尾",
+        "target_words": 500,
+        "content_goal": "结果处理，收获总结，悬念收尾",
+        "hook_next": "引出下一章的悬念"
+      }
+    },
+    "scene_breakdown": [
+      {
+        "scene_id": 1,
+        "location": "场景地点",
+        "characters": ["角色1", "角色2"],
+        "action": "场景动作",
+        "dialogue_focus": "对话重点",
+        "sensory_details": "感官细节提示"
+      }
+    ],
+    "key_plot_points": [
+      "关键情节点1",
+      "关键情节点2"
+    ],
+    "foreshadowing_plan": {
+      "plant": ["要埋设的伏笔"],
+      "reveal": ["要回收的伏笔"]
+    },
+    "pacing_note": "节奏控制说明",
+    "style_guidance": "文风指导"
+  }
+}
+```
+
+## 创作要求
+
+1. **结构清晰**：开篇-发展-高潮-结尾比例合理（约 1:4:3:2）
+2. **节奏把控**：每部分的字数目标要明确
+3. **场景细化**：场景分解要具体到地点、人物、动作
+4. **伏笔规划**：明确标注埋设点和回收点
+5. **爽点设计**：高潮部分要有爽点（战斗胜利、境界突破、打脸等）
+
+请开始设计章节骨架。

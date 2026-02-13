@@ -1,0 +1,72 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - complementary [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - img [ref=e8]
+          - generic [ref=e10]:
+            - paragraph [ref=e11]: AI Novel Ops
+            - paragraph [ref=e12]: 玄幻长篇控制台
+        - paragraph [ref=e13]: 一体化掌控设定、生成、审核与 RAG 记忆。
+      - navigation [ref=e14]:
+        - link "项目总览" [ref=e15] [cursor=pointer]:
+          - /url: /
+          - img [ref=e16]
+          - text: 项目总览
+        - link "系统指标" [ref=e18] [cursor=pointer]:
+          - /url: /admin/metrics
+          - img [ref=e19]
+          - text: 系统指标
+        - link "日志追踪" [ref=e22] [cursor=pointer]:
+          - /url: /admin/logs
+          - img [ref=e23]
+          - text: 日志追踪
+        - link "用户权限" [ref=e26] [cursor=pointer]:
+          - /url: /admin/users
+          - img [ref=e27]
+          - text: 用户权限
+        - link "个人设置" [ref=e32] [cursor=pointer]:
+          - /url: /profile
+          - img [ref=e33]
+          - text: 个人设置
+      - generic [ref=e36]:
+        - paragraph [ref=e37]: 创作状态
+        - generic [ref=e38]:
+          - generic [ref=e39]: 引擎在线
+          - generic [ref=e40]: Live
+        - generic [ref=e41]:
+          - generic [ref=e42]: RAG 召回
+          - generic [ref=e43]: 稳定
+    - main [ref=e44]:
+      - generic [ref=e45]:
+        - generic [ref=e46]:
+          - generic [ref=e47]:
+            - paragraph [ref=e48]: 控制台
+            - heading "项目总览" [level=1] [ref=e49]
+            - paragraph [ref=e50]: 集中查看各项目进度、质量趋势与引擎运行态势。
+          - generic [ref=e51]:
+            - generic [ref=e52]:
+              - img [ref=e53]
+              - textbox "搜索项目、章节或引擎" [ref=e56]
+            - button [ref=e57] [cursor=pointer]:
+              - img [ref=e58]
+            - link "AI" [ref=e61] [cursor=pointer]:
+              - /url: /profile
+              - generic [ref=e62]: AI
+        - generic [ref=e63]:
+          - generic [ref=e64]:
+            - generic [ref=e65]:
+              - heading "活跃项目" [level=2] [ref=e66]
+              - paragraph [ref=e67]: 从项目维度快速进入章节管理与质量看板。
+            - link "新建项目" [ref=e68] [cursor=pointer]:
+              - /url: /projects/new
+          - generic [ref=e69]:
+            - heading "还没有项目" [level=3] [ref=e70]
+            - paragraph [ref=e71]: 先创建一个项目，系统会自动生成设定与章节流水线。
+            - link "创建第一个项目" [ref=e72] [cursor=pointer]:
+              - /url: /projects/new
+  - alert [ref=e73]
+```

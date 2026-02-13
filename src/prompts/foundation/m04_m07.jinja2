@@ -1,0 +1,151 @@
+# M04-M07 Prompt 模板文件
+
+## M04 修炼体系
+
+```jinja2
+## 任务：修炼体系设计
+
+构建可持续 2000 章的升级系统。
+
+### 世界规则
+
+{% if world_rules %}
+- **力量原理**：{{ world_rules.data.power_system.base_principle }}
+- **力量来源**：{{ world_rules.data.power_system.source_types | join(', ') }}
+{% endif %}
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "realms": [
+      {
+        "name": "境界名称",
+        "level": 1,
+        "description": "境界描述",
+        "breakthrough_condition": "突破条件",
+        "power_multiplier": "力量倍数",
+        "typical_age": "典型年龄"
+      }
+    ],
+    "progression": {
+      "total_realms": 9,
+      "major_milestones": [3, 6, 9],
+      "breakthrough_difficulty": "突破难度曲线"
+    },
+    "special_stages": ["特殊阶段1", "特殊阶段2"]
+  }
+}
+```
+
+## M05 金手指
+
+```jinja2
+## 任务：金手指设计
+
+设计主角核心外挂。
+
+### 修炼体系
+
+{% if cultivation_system %}
+- **境界数量**：{{ cultivation_system.data.realms | length }}
+- **修炼特点**：{{ cultivation_system.data.progression.breakthrough_difficulty }}
+{% endif %}
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "golden_finger": {
+      "name": "金手指名称",
+      "type": "类型（空间/系统/体质/物品）",
+      "origin": "获得来源",
+      "core_ability": "核心能力描述",
+      "abilities": ["能力1", "能力2", "能力3"],
+      "limitations": {
+        "energy_cost": "能量消耗",
+        "cooldown": "冷却时间",
+        "restrictions": ["限制1", "限制2"]
+      },
+      "progression": {
+        "upgrade_method": "升级方式",
+        "max_level": "最高等级"
+      }
+    }
+  }
+}
+```
+
+## M06 功法法宝
+
+```jinja2
+## 任务：功法法宝体系
+
+构建装备系统。
+
+### 修炼体系参考
+
+{% if cultivation_system %}
+- **境界列表**：{{ cultivation_system.data.realms | map(attribute='name') | join(', ') }}
+{% endif %}
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "techniques": {
+      "classification": ["攻击类", "防御类", "身法类", "辅助类"],
+      "ranks": ["黄阶", "玄阶", "地阶", "天阶"],
+      "learning_requirements": "学习要求"
+    },
+    "artifacts": {
+      "types": ["武器", "防具", "法宝", "丹药", "符箓"],
+      "ranks": ["凡品", "灵品", "仙品", "神品"],
+      "refinement_system": "炼制体系"
+    }
+  }
+}
+```
+
+## M07 势力结构
+
+```jinja2
+## 任务：势力结构设计
+
+建立冲突来源地图。
+
+### 修炼体系参考
+
+{% if cultivation_system %}
+- **最高境界**：{{ cultivation_system.data.realms | last }}
+{% endif %}
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "major_factions": [
+      {
+        "name": "势力名称",
+        "type": "宗门/家族/王朝/邪道",
+        "power_level": "力量等级",
+        "territory": "势力范围",
+        "specialty": "专长",
+        "relationship": "与主角关系（敌对/中立/友善）"
+      }
+    ],
+    "power_balance": {
+      "description": "力量平衡描述",
+      "dominant_faction": "主导势力"
+    },
+    "conflict_map": {
+      "primary_rivalry": "主要对立关系",
+      "secondary_conflicts": ["次要冲突1", "次要冲突2"]
+    }
+  }
+}
+```

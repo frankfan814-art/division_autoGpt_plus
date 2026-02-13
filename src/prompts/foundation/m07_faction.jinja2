@@ -1,0 +1,46 @@
+## 任务：势力结构设计
+
+构建世界势力网络。
+
+### 世界规则与修炼体系
+
+{% if world_rules %}
+- **世界结构**：{{ world_rules.data.geography.world_structure }}
+{% endif %}
+{% if cultivation_system %}
+- **境界体系**：{{ cultivation_system.data.progression.total_realms }}大境界
+{% endif %}
+
+### 输出要求
+
+```json
+{
+  "version": "1.0",
+  "data": {
+    "factions": [
+      {
+        "name": "势力名称",
+        "type": "宗门/家族/王朝/魔道/散修联盟",
+        "power_level": "S/A/B/C/D",
+        "territory": "势力范围",
+        "core_cultivation": "核心功法",
+        "key_figures": [
+          {
+            "name": "人物名",
+            "position": "职位",
+            "realm": "境界"
+          }
+        ],
+        "resources": ["资源1", "资源2"],
+        "relationships": {
+          "allies": ["盟友势力"],
+          "enemies": ["敌对势力"],
+          "neutrals": ["中立势力"]
+        }
+      }
+    ],
+    "power_balance": "势力平衡描述",
+    "conflict_points": ["冲突点1", "冲突点2"]
+  }
+}
+```

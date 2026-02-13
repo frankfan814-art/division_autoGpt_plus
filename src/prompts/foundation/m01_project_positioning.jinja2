@@ -1,0 +1,101 @@
+## 任务：项目定位与约束定义
+
+根据用户提供的偏好信息，生成完整的项目配置，为后续所有设定提供基础框架。
+
+### 用户输入
+
+{% if user_preferences %}
+- **题材偏好**：{{ user_preferences.get('genre') | default('未指定') }}
+- **目标受众**：
+  {% set target_audience = user_preferences.get('target_audience') %}
+  {% if target_audience %}
+  - 年龄段：{{ target_audience.get('age_range') | default('未指定') }}
+  - 性别：{{ target_audience.get('gender') | default('未指定') }}
+  {% endif %}
+- **篇幅规划**：
+  {% set scale = user_preferences.get('scale') %}
+  {% if scale %}
+  - 总章节数：{{ scale.get('total_chapters') | default('2000') }}
+  - 单章字数：{{ scale.get('words_per_chapter') | default('3000') }}
+  {% endif %}
+{% else %}
+用户未提供具体偏好，请使用默认玄幻题材配置。
+{% endif %}
+
+### 输出要求
+
+请生成完整的项目配置，包含以下内容：
+
+1. **题材配置**：确定具体的玄幻细分题材（东方玄幻/仙侠/修真/西方奇幻等）
+2. **目标受众画像**：详细的读者群体特征分析
+3. **篇幅规划**：总字数、更新节奏、完结时间预期
+4. **风格定位**：整体基调、叙事风格、语言特色
+5. **创新点**：1-3个核心创新卖点
+6. **约束条件**：内容边界、红线禁区、创作限制
+
+### 输出格式
+
+请严格按照以下 JSON Schema 输出：
+
+```json
+{
+  "version": "1.0",
+  "data": {
+    "genre": {
+      "primary": "题材主类",
+      "secondary": "题材子类",
+      "tags": ["标签1", "标签2", "标签3"],
+      "description": "题材描述"
+    },
+    "target_audience": {
+      "age_range": "年龄段",
+      "gender": "主要性别倾向",
+      "reading_habits": "阅读习惯描述",
+      "preferences": ["偏好1", "偏好2"]
+    },
+    "scale": {
+      "total_chapters": 章节数,
+      "words_per_chapter": 单章字数,
+      "total_words": 总字数,
+      "update_schedule": {
+        "chapters_per_day": 日更章数,
+        "expected_duration_days": 预计天数
+      }
+    },
+    "style": {
+      "tone": "整体基调（热血/轻松/暗黑等）",
+      "narrative_mode": "叙事模式（第一人称/第三人称）",
+      "language_style": "语言风格（古典/现代/混搭）",
+      "pacing": "节奏特点（快节奏/慢热/张弛有度）"
+    },
+    "innovation_points": [
+      {
+        "name": "创新点名称",
+        "description": "详细描述",
+        "market_appeal": "市场吸引力分析"
+      }
+    ],
+    "restrictions": {
+      "content_warnings": ["内容警告1", "内容警告2"],
+      "forbidden_elements": ["禁止元素1", "禁止元素2"],
+      "required_elements": ["必需元素1", "必需元素2"],
+      "tone_constraints": "基调约束说明"
+    }
+  }
+}
+```
+
+### 示例参考
+
+**题材**：东方玄幻
+**目标受众**：18-30岁男性
+**篇幅**：2000章×3000字
+**风格**：热血升级流
+
+输出应包含但不限于：
+- 题材分析：选择"东方玄幻"的原因、市场定位、竞品分析
+- 受众画像：核心读者特征、阅读场景、付费意愿
+- 风格定位：与同类作品的差异化特色
+- 创新点：至少1个明确的创新卖点（如独特的修炼体系、特殊的世界观等）
+
+请开始生成项目配置。

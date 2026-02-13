@@ -1,0 +1,170 @@
+# ========================================
+# AI 长篇玄幻小说创作系统 - Prometheus 配置
+# ========================================
+
+# 全局配置
+global:
+  # 采集间隔
+  scrape_interval: 15s
+  # 评估规则间隔
+  evaluation_interval: 15s
+  # 采集超时
+  scrape_timeout: 10s
+  # 外部标签
+  external_labels:
+    cluster: 'novel-ai-prod'
+    environment: 'production'
+
+# 告警管理器配置
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            # - alertmanager:9093
+
+# 告警规则文件
+rule_files:
+  - 'alerts/*.yml'
+
+# 采集配置
+scrape_configs:
+  # ========================================
+  # Prometheus 自身监控
+  # ========================================
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          service: 'prometheus'
+          component: 'monitoring'
+
+  # ========================================
+  # 后端 API 监控
+  # ========================================
+  - job_name: 'backend-api'
+    scrape_interval: 30s
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['backend:8000']
+        labels:
+          service: 'backend'
+          component: 'api'
+          tier: 'application'
+    # 重试配置
+    metric_relabel_configs:
+      # 只保留相关的指标
+      - source_labels: [__name__]
+        regex: '(http_request_duration_seconds|http_requests_total|engine_execution_duration|chapter_generation_duration|llm_request_duration|redis_operation_duration).*'
+        action: keep
+
+  # ========================================
+  # Celery Workers 监控
+  # ========================================
+  - job_name: 'celery-workers'
+    scrape_interval: 30s
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['backend:8000']
+        labels:
+          service: 'celery'
+          component: 'worker'
+          tier: 'processing'
+    # 从 Flower 导出指标
+    static_configs:
+      - targets: ['flower:5555']
+        labels:
+          service: 'flower'
+          component: 'celery-monitor'
+
+  # ========================================
+  # PostgreSQL 监控
+  # ========================================
+  - job_name: 'postgres'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+        labels:
+          service: 'postgres'
+          component: 'database'
+          tier: 'data'
+
+  # ========================================
+  # Redis 监控
+  # ========================================
+  - job_name: 'redis'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['redis-exporter:9121']
+        labels:
+          service: 'redis'
+          component: 'cache'
+          tier: 'data'
+
+  # ========================================
+  # pgvector 监控
+  # ========================================
+  - job_name: 'postgres-vector'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['postgres-with-vector:5433']
+        labels:
+          service: 'postgres-vector'
+          component: 'vector-db'
+          tier: 'data'
+
+  # ========================================
+  # Node Exporter (系统指标)
+  # ========================================
+  - job_name: 'node-exporter'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          service: 'system'
+          component: 'infrastructure'
+          tier: 'foundation'
+
+  # ========================================
+  # cAdvisor (容器指标)
+  # ========================================
+  - job_name: 'cadvisor'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['cadvisor:8080']
+        labels:
+          service: 'containers'
+          component: 'orchestration'
+          tier: 'foundation'
+
+# ========================================
+# 存储配置
+# ========================================
+# 存储数据保留时间
+# storage:
+#   tsdb:
+#     path: /prometheus
+#     retention.time: 15d
+#     retention.size: 10GB
+
+# ========================================
+# 追踪配置
+# ========================================
+# tracing:
+#   endpoint: "tempo:4318"
+#   client_type: "grpc"
+#   headers:
+#     X-Scope-OrgID: "novel-ai"
+
+# ========================================
+# 远程写入（可选，用于长期存储）
+# ========================================
+# remote_write:
+#   - url: "http://thanos-receiver:19291/api/v1/receive"
+#     queue_config:
+#       capacity: 10000
+#       max_shards: 200
+#       min_shards: 1
+#       max_samples_per_send: 5000
+#       batch_send_deadline: 5s
+#       min_backoff: 30ms
+#       max_backoff: 100ms

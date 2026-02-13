@@ -1,0 +1,122 @@
+# M13-M14 Prompt 模板
+
+## M13 章节生成
+
+```jinja2
+## 任务：章节内容生成
+
+根据规格生成完整章节内容。
+
+### 章节规格
+
+{% if chapter_spec %}
+- **章节号**：{{ chapter_spec.data.chapter_number }}
+- **目标字数**：{{ chapter_spec.data.target_words }}
+- **场景**：{{ chapter_spec.data.scene }}
+- **目标**：{{ chapter_spec.data.plot_goal }}
+- **冲突**：{{ chapter_spec.data.conflict }}
+- **高潮**：{{ chapter_spec.data.climax }}
+{% endif %}
+
+### 角色状态
+
+{% if character_state %}
+- **主角状态**：{{ character_state.data.protagonist.initial_state.realm }}
+- **关系网络**：{{ character_state.data.relationship_matrix | to_json }}
+{% endif %}
+
+### 伏笔信息
+
+{% if foreshadowing %}
+- **需埋设**：{{ foreshadowing.data.foreshadowing_items | selectattr('plant_chapter', 'equalto', chapter_number) | list }}
+- **需回收**：{{ foreshadowing.data.foreshadowing_items | selectattr('reveal_chapter', 'equalto', chapter_number) | list }}
+{% endif %}
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "chapter_number": {{ chapter_spec.data.chapter_number }},
+    "title": "章节标题",
+    "outline": [
+      "开篇（200字）：场景引入，主角登场",
+      "发展（800字）：情节推进，铺垫冲突",
+      "高潮（1200字）：冲突爆发，战斗/对抗",
+      "收尾（800字）：结果处理，悬念结尾"
+    ],
+    "content": "完整章节正文...",
+    "word_count": 3000,
+    "characters_appeared": ["主角", "配角"],
+    "foreshadowing_planted": ["新埋设伏笔"],
+    "foreshadowing_revealed": ["回收的伏笔"]
+  }
+}
+```
+
+### 创作要求
+
+1. **节奏控制**：张弛有度，避免平铺直叙
+2. **代入感**：主角视角，画面感强
+3. **爽点设计**：每章至少1个小爽点
+4. **悬念结尾**：引出下章，保持追读
+
+请开始创作。
+
+## M14 质量审核
+
+```jinja2
+## 任务：章节质量审核
+
+审核章节质量，检查一致性，决定是否重写。
+
+### 章节内容
+
+**章节号**：{{ chapter_content.data.chapter_number }}
+**字数**：{{ chapter_content.data.word_count }}
+
+### 审核维度
+
+1. **内容质量**：文笔、节奏、吸引力
+2. **一致性**：与设定冲突否、逻辑自洽否
+3. **伏笔**：伏笔埋设回收是否合理
+4. **字数**：是否符合目标字数
+
+### 输出格式
+
+```json
+{
+  "data": {
+    "chapter_number": {{ chapter_content.data.chapter_number }},
+    "overall_score": 0.85,
+    "dimensions": {
+      "writing_quality": 0.8,
+      "pacing": 0.9,
+      "consistency": 0.85,
+      "foreshadowing": 0.8
+    },
+    "conflicts": [
+      {
+        "type": "realm_regression",
+        "description": "境界描述与设定冲突",
+        "severity": "critical"
+      }
+    ],
+    "suggestions": ["建议1", "建议2"],
+    "rewrite_decision": {
+      "need_rewrite": false,
+      "reason": "质量合格，无需重写"
+    }
+  }
+}
+```
+
+### 评分标准
+
+| 维度 | 优秀 | 合格 | 不合格 |
+|------|------|------|--------|
+| 内容质量 | ≥0.8 | 0.6-0.8 | <0.6 |
+| 一致性 | 无critical冲突 | ≤1个minor | ≥1个critical |
+| 字数 | ±10% | ±20% | >±20% |
+
+请开始审核。

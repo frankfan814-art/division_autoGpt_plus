@@ -1,0 +1,122 @@
+## 任务：生成全书整体大纲
+
+基于时间轴和分卷结构，生成完整的全书整体大纲。
+
+### 项目信息
+
+- **题材**：{{ project.genre.primary | default('未指定') }} / {{ project.genre.secondary | default('未指定') }}
+- **总章节**：{{ project.target_chapters }}
+- **风格基调**：{{ project.style.tone | default('未指定') }}
+
+### 时间轴参考（来自 M08）
+
+{% if timeline.progression_stages %}
+**推进阶段**：
+{% for stage in timeline.progression_stages %}
+- 阶段 {{ stage.stage_number }}: {{ stage.name }}（第 {{ stage.chapter_range[0] }}-{{ stage.chapter_range[1] }} 章）
+  - 目标：{{ stage.objective }}
+  - 核心事件：{{ stage.transition.trigger }}
+{% endfor %}
+{% endif %}
+
+### 分卷结构（来自 M09）
+
+{% if volumes %}
+**卷册规划**：
+{% for volume in volumes %}
+- 卷 {{ loop.index }}: {{ volume.name }}（第 {{ volume.start_chapter }}-{{ volume.end_chapter }} 章）
+  - 主线：{{ volume.main_plot }}
+  - 核心冲突：{{ volume.conflict }}
+  - 关键事件：{{ volume.key_events | join('、') }}
+{% endfor %}
+{% endif %}
+
+### 世界观设定（来自 M03）
+
+{% if world_rules %}
+- **世界等级**：{{ world_rules.power_system.levels | default('无') }}
+- **核心规则**：{{ world_rules.core_rules | default('无') }}
+{% endif %}
+
+### 输出要求
+
+请生成完整的全书整体大纲，包含：
+
+1. **卷级大纲**：为每一卷生成详细大纲
+   - 卷标题
+   - 章节范围
+   - 核心目标
+   - 主线情节
+   - 关键转折点
+   - 主要人物登场
+
+2. **情节连贯性**：
+   - 主线贯穿全文
+   - 各卷之间的衔接
+   - 高潮递进设计
+
+3. **人物弧光**：
+   - 主角在各卷的成长节点
+   - 重要配角在各卷的作用
+
+4. **伏笔规划**：
+   - 跨卷伏笔
+   - 收敛时间点
+
+### 输出格式
+
+```json
+{
+  "version": "1.0",
+  "data": {
+    "title": "全书整体大纲标题",
+    "summary": "一句话简介全书",
+    "volumes": [
+      {
+        "volume_number": 1,
+        "name": "第一卷：卷名",
+        "chapter_range": [1, 400],
+        "chapter_count": 400,
+        "estimated_words": 1200000,
+        "main_goal": "本卷核心目标",
+        "main_plot": "本卷主线描述",
+        "sub_plots": ["支线1", "支线2"],
+        "conflict": "核心冲突",
+        "climax": "高潮事件",
+        "resolution": "卷末收尾",
+        "main_events": [
+          "关键事件1（约第X章）",
+          "关键事件2（约第Y章）",
+          "关键事件3（约第Z章）"
+        ],
+        "character_debut": [
+          {"name": "角色名", "role": "角色定位", "chapter": "登场章节"}
+        ],
+        "foreshadowing_plant": [
+          {"description": "伏笔描述", "payoff_volume": 3}
+        ],
+        "connections": {
+          "previous_volume": null,
+          "next_volume": "第二卷：xxx",
+          "transition": "卷末衔接描述"
+        }
+      }
+    ],
+    "main_plot_summary": "全书主线情节摘要",
+    "total_chapters": 2000,
+    "total_words": 6000000,
+    "themes": ["主题1", "主题2"],
+    "innovation_points": ["创新点1", "创新点2"]
+  }
+}
+```
+
+### 创作原则
+
+1. **结构完整**：各卷比例协调，起承转合清晰
+2. **主线贯穿**：核心目标贯穿全书，无明显断层
+3. **高潮递进**：每卷有独立高潮，全书高潮压轴
+4. **节奏把控**：张弛有度，避免平铺直叙
+5. **伏笔呼应**：早期埋设的伏笔要在后续回收
+
+请开始生成整体大纲。

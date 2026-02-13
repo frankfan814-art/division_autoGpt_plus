@@ -1,0 +1,113 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - complementary [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - img [ref=e8]
+          - generic [ref=e10]:
+            - paragraph [ref=e11]: AI Novel Ops
+            - paragraph [ref=e12]: 玄幻长篇控制台
+        - paragraph [ref=e13]: 一体化掌控设定、生成、审核与 RAG 记忆。
+      - navigation [ref=e14]:
+        - link "项目总览" [ref=e15] [cursor=pointer]:
+          - /url: /
+          - img [ref=e16]
+          - text: 项目总览
+        - link "系统指标" [ref=e18] [cursor=pointer]:
+          - /url: /admin/metrics
+          - img [ref=e19]
+          - text: 系统指标
+        - link "日志追踪" [ref=e22] [cursor=pointer]:
+          - /url: /admin/logs
+          - img [ref=e23]
+          - text: 日志追踪
+        - link "用户权限" [ref=e26] [cursor=pointer]:
+          - /url: /admin/users
+          - img [ref=e27]
+          - text: 用户权限
+        - link "个人设置" [ref=e32] [cursor=pointer]:
+          - /url: /profile
+          - img [ref=e33]
+          - text: 个人设置
+      - generic [ref=e36]:
+        - paragraph [ref=e37]: 创作状态
+        - generic [ref=e38]:
+          - generic [ref=e39]: 引擎在线
+          - generic [ref=e40]: Live
+        - generic [ref=e41]:
+          - generic [ref=e42]: RAG 召回
+          - generic [ref=e43]: 稳定
+    - main [ref=e44]:
+      - generic [ref=e45]:
+        - generic [ref=e46]:
+          - generic [ref=e47]:
+            - paragraph [ref=e48]: 控制台
+            - heading "新建项目" [level=1] [ref=e49]
+          - generic [ref=e50]:
+            - generic [ref=e51]:
+              - img [ref=e52]
+              - textbox "搜索项目、章节或引擎" [ref=e55]
+            - button [ref=e56] [cursor=pointer]:
+              - img [ref=e57]
+            - link "AI" [ref=e60] [cursor=pointer]:
+              - /url: /profile
+              - generic [ref=e61]: AI
+        - generic [ref=e62]:
+          - generic [ref=e63]:
+            - generic [ref=e65]:
+              - heading "基本信息" [level=2] [ref=e66]
+              - paragraph [ref=e67]: 定义项目的基本属性和创作目标。
+            - generic [ref=e68]:
+              - generic [ref=e69]:
+                - generic [ref=e70]:
+                  - img [ref=e71]
+                  - text: 项目名称 *
+                - textbox "例如：万古第一仙" [disabled] [ref=e73]: E2E测试修仙小说
+              - generic [ref=e74]:
+                - text: 题材类型
+                - generic [ref=e75]:
+                  - button "玄幻" [disabled] [ref=e76]
+                  - button "仙侠" [disabled] [ref=e77]
+                  - button "武侠" [disabled] [ref=e78]
+                  - button "奇幻" [disabled] [ref=e79]
+                  - button "都市" [disabled] [ref=e80]
+                  - button "历史" [disabled] [ref=e81]
+                  - button "军事" [disabled] [ref=e82]
+                  - button "科幻" [disabled] [ref=e83]
+                  - button "游戏" [disabled] [ref=e84]
+                  - button "同人" [disabled] [ref=e85]
+              - generic [ref=e86]:
+                - text: 项目描述
+                - textbox "简要描述你的小说创意和核心设定..." [disabled] [ref=e87]
+              - generic [ref=e88]:
+                - text: 禁区清单（可选）
+                - textbox "每行一个禁区，例如： 过度暴力描写 违法违规内容 敏感政治话题" [disabled] [ref=e89]
+          - generic [ref=e90]:
+            - generic [ref=e92]:
+              - heading "创作目标" [level=2] [ref=e93]
+              - paragraph [ref=e94]: 设定目标规模，系统将据此规划创作进度。
+            - generic [ref=e95]:
+              - generic [ref=e96]:
+                - generic [ref=e97]:
+                  - text: 目标章节数
+                  - spinbutton [disabled] [ref=e98]: "20"
+                - generic [ref=e99]:
+                  - text: 每章目标字数
+                  - spinbutton [disabled] [ref=e100]: "3000"
+              - generic [ref=e101]:
+                - generic [ref=e102]:
+                  - img [ref=e103]
+                  - text: 目标总字数
+                - generic [ref=e105]: 60,000 字
+              - generic [ref=e106]:
+                - paragraph [ref=e107]: • 按每章 3000 字计算，约需生成 20 个章节
+                - paragraph [ref=e108]: • 预计总 Token 使用量：~120,000 tokens
+                - paragraph [ref=e109]: • 预估创作周期：2 周（按每周 10 章计算）
+          - generic [ref=e110]:
+            - button "取消" [disabled] [ref=e111]
+            - button "创建中..." [disabled] [ref=e112]: 创建中...
+  - alert [ref=e114]
+```

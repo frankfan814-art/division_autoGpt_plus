@@ -1,0 +1,55 @@
+## 任务：伏笔埋设与回收
+
+设计伏笔系统，确保长期一致性。
+
+### 输入信息
+
+{% if timeline and timeline.get('data') %}
+### 时间轴
+{% set tl_data = timeline.get('data', timeline) %}
+{% set events = tl_data.get('events', []) %}
+{% if events %}
+- **关键事件数**：{{ events | length }}
+{% endif %}
+{% endif %}
+
+{% if volume_structure and volume_structure.get('data') %}
+### 分卷结构
+{% set vs_data = volume_structure.get('data', volume_structure) %}
+{% set volumes = vs_data.get('volumes', []) %}
+{% if volumes %}
+- **总卷数**：{{ volumes | length }}
+{% endif %}
+{% endif %}
+
+### 输出格式
+
+设计伏笔系统，包含需要埋设和回收的伏笔项目。
+
+```json
+{
+  "data": {
+    "foreshadowings": [
+      {
+        "title": "伏笔标题",
+        "type": "plot/character/item/world",
+        "importance_level": "critical/major/minor",
+        "plant_chapter": 1,
+        "resolution_chapter": 50,
+        "hint": "埋设时的暗示描述",
+        "resolution": "回收时的揭示方式"
+      }
+    ]
+  }
+}
+```
+
+### 创作要求
+
+1. **伏笔分类**：情节伏笔、人物伏笔、物品伏笔、世界观伏笔
+2. **重要性分级**：critical（主线级）、major（支线级）、minor（细节级）
+3. **回收约束**：resolution_chapter 必须 > plant_chapter
+4. **分布均匀**：伏笔埋设应分布在各卷，避免集中
+
+请开始设计伏笔系统。
+

@@ -1,0 +1,53 @@
+## 任务：世界观底层规则
+
+建立不可违背的世界物理定律，为后续所有设定提供基础框架。
+
+### 项目配置与主题
+
+{% if project_positioning %}
+- **题材**：{{ project_positioning.data.genre.primary }}
+- **基调**：{{ project_positioning.data.style.tone }}
+{% endif %}
+
+{% if story_theme %}
+- **核心主题**：{{ story_theme.data.theme_set.primary.name }}
+- **冲突类型**：{{ story_theme.data.conflict_structure.external.type }}
+{% endif %}
+
+### 输出要求
+
+生成 JSON 格式，包含：
+
+```json
+{
+  "version": "1.0",
+  "data": {
+    "world_physics": {
+      "energy_source": "能量来源描述",
+      "energy_laws": ["能量定律1", "能量定律2"],
+      "constraints": ["世界约束1", "世界约束2"]
+    },
+    "geography": {
+      "world_structure": "世界结构（位面/大陆等）",
+      "key_locations": ["关键地点1", "关键地点2"],
+      "geographical_rules": ["地理规则1", "地理规则2"]
+    },
+    "power_system": {
+      "base_principle": "力量基础原理",
+      "source_types": ["力量来源1", "力量来源2"],
+      "fundamental_limits": ["根本限制1", "根本限制2"]
+    },
+    "time_rules": {
+      "time_scale": "时间比例",
+      "age_system": "年龄/纪年系统"
+    },
+    "boundary_conditions": {
+      "world_boundaries": "世界边界",
+      "forbidden_zones": ["禁区1", "禁区2"],
+      "transitional_rules": "跨界规则"
+    }
+  }
+}
+```
+
+请生成完整的世界规则。

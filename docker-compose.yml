@@ -1,0 +1,327 @@
+# AI 长篇玄幻小说创作系统 - Docker Compose 配置
+# 版本: 1.0.0
+# 描述: 完整的多容器编排配置，包含后端、前端、数据库、Redis、Celery Worker
+
+version: "3.9"
+
+services:
+  # PostgreSQL 数据库
+  postgres:
+    image: postgres:16-alpine
+    container_name: novel_ai_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-novel_ai}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-novel_ai}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - novel_ai_network
+
+  # pgvector 扩展 (如果需要向量搜索)
+  postgres-with-vector:
+    image: pgvector/pgvector:pg16
+    container_name: novel_ai_postgres_vector
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-novel_ai}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - postgres_vector_data:/var/lib/postgresql/data
+    ports:
+      - "${DB_VECTOR_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - novel_ai_network
+    # 如果不需要单独的向量数据库，可以禁用此服务
+    profiles:
+      - vector
+
+  # Redis 缓存和消息队列
+  redis:
+    image: redis:7-alpine
+    container_name: novel_ai_redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory ${REDIS_MAX_MEMORY:-512mb}
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - novel_ai_network
+
+  # Redis Commander (Redis 管理界面)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: novel_ai_redis_commander
+    restart: unless-stopped
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "${REDIS_COMMANDER_PORT:-8082}:8081"
+    depends_on:
+      - redis
+    networks:
+      - novel_ai_network
+    profiles:
+      - tools
+
+  # 后端 API 服务
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: novel_ai_backend
+    restart: unless-stopped
+    environment:
+      # 应用配置
+      APP_ENV: ${APP_ENV:-production}
+      APP_NAME: ${APP_NAME:-Novel AI}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      APP_PORT: 8000
+      DEBUG: ${DEBUG:-false}
+
+      # 数据库配置
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-novel_ai}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+
+      # Redis 配置
+      REDIS_URL: redis://redis:6379/0
+
+      # 阿里云百炼配置
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY}
+      LLM_DEFAULT_MODEL: ${LLM_DEFAULT_MODEL:-qwen-plus}
+      LLM_FALLBACK_MODEL: ${LLM_FALLBACK_MODEL:-qwen-flash}
+      LLM_CREATIVE_MODEL: ${LLM_CREATIVE_MODEL:-qwen3-max}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-v4}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
+
+      # 成本控制
+      COST_BUDGET_PER_CHAPTER: ${COST_BUDGET_PER_CHAPTER:-0.5}
+      COST_BUDGET_DAILY: ${COST_BUDGET_DAILY:-100.0}
+
+      # JWT 配置
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-10080}
+
+      # Celery 配置
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    volumes:
+      - ./logs:/app/logs
+      - ./tmp:/app/tmp
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+    networks:
+      - novel_ai_network
+
+  # Celery Worker - 异步任务处理
+  celery-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: novel_ai_celery_worker
+    restart: unless-stopped
+    command: celery -A src.tasks.celery_app worker --loglevel=info --concurrency=4
+    environment:
+      # 与 backend 相同的环境变量
+      APP_ENV: ${APP_ENV:-production}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-novel_ai}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY}
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - novel_ai_network
+
+  # Celery Beat - 定时任务调度
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: novel_ai_celery_beat
+    restart: unless-stopped
+    command: celery -A src.tasks.celery_app beat --loglevel=info
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-novel_ai}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - novel_ai_network
+
+  # Celery Flower - 任务监控界面
+  celery-flower:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: novel_ai_celery_flower
+    restart: unless-stopped
+    command: celery -A src.tasks.celery_app flower --port=5555
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    ports:
+      - "${FLOWER_PORT:-5555}:5555"
+    depends_on:
+      - redis
+    networks:
+      - novel_ai_network
+    profiles:
+      - tools
+
+  # 前端应用 (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: novel_ai_frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+      NODE_ENV: ${NODE_ENV:-production}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+    networks:
+      - novel_ai_network
+    profiles:
+      - frontend
+
+  # Nginx 反向代理
+  nginx:
+    image: nginx:alpine
+    container_name: novel_ai_nginx
+    restart: unless-stopped
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - novel_ai_network
+    profiles:
+      - production
+
+  # Prometheus - 监控指标收集
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: novel_ai_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    networks:
+      - novel_ai_network
+    profiles:
+      - monitoring
+
+  # Grafana - 监控可视化
+  grafana:
+    image: grafana/grafana:latest
+    container_name: novel_ai_grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - novel_ai_network
+    profiles:
+      - monitoring
+
+# 网络配置
+networks:
+  novel_ai_network:
+    name: novel_ai_network
+    driver: bridge
+
+# 数据卷配置
+volumes:
+  postgres_data:
+    name: novel_ai_postgres_data
+  postgres_vector_data:
+    name: novel_ai_postgres_vector_data
+  redis_data:
+    name: novel_ai_redis_data
+  prometheus_data:
+    name: novel_ai_prometheus_data
+  grafana_data:
+    name: novel_ai_grafana_data

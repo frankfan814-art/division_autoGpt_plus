@@ -1,0 +1,65 @@
+# 后端 .dockerignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+ENV/
+env/
+
+# 测试和覆盖率
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 项目特定
+logs/
+tmp/
+*.log
+.env.local
+.env.*.local
+
+# 文档
+docs/
+*.md
+README.md
+LICENSE
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# 前端文件（后端镜像不需要）
+frontend/
+node_modules/
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# 其他
+.editorconfig
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,63 @@
+## 任务：修炼体系设计
+
+构建可持续 2000 章的升级系统。
+
+### 世界规则
+
+{% if world_rules %}
+- **力量原理**：{{ world_rules.data.power_system.base_principle }}
+- **力量来源**：{{ world_rules.data.power_system.source_types | join(', ') }}
+- **世界结构**：{{ world_rules.data.geography.world_structure }}
+{% else %}
+世界规则缺失，请先运行 M03 引擎。
+{% endif %}
+
+### 输出要求
+
+请生成完整的修炼体系，包含以下内容：
+
+```json
+{
+  "version": "1.0",
+  "data": {
+    "realms": [
+      {
+        "name": "境界名称",
+        "level": 1,
+        "description": "境界描述",
+        "breakthrough_condition": "突破条件",
+        "power_multiplier": "力量倍数",
+        "typical_age": "典型年龄",
+        "special_abilities": ["特殊能力1", "特殊能力2"]
+      }
+    ],
+    "progression": {
+      "total_realms": 9,
+      "major_milestones": [3, 6, 9],
+      "breakthrough_difficulty": "突破难度曲线描述",
+      "bottleneck_phases": ["瓶颈阶段1", "瓶颈阶段2"]
+    },
+    "energy_types": [
+      {
+        "name": "灵气",
+        "source": "天地自然",
+        "characteristics": "温和但纯净"
+      }
+    ],
+    "special_stages": [
+      {
+        "name": "特殊阶段名",
+        "trigger": "触发条件",
+        "effect": "特殊效果"
+      }
+    ]
+  }
+}
+```
+
+### 设计原则
+
+1. **可持续性**：每个境界都有明确的突破条件和战力提升
+2. **节奏感**：每 100 章左右应有重大突破
+3. **瓶颈设置**：合理设置瓶颈，增加剧情张力
+4. **特色鲜明**：境界名称和能力要符合世界设定

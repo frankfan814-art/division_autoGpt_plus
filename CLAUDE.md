@@ -62,6 +62,23 @@ pytest tests/modules/quality_review/integration/
 pytest tests/modules/chapter_spec/ -k benchmark --benchmark-only
 ```
 
+### 全量测试命令
+
+```bash
+# 运行 Agent Teams 全量测试（推荐）
+python tests/full_stack/run_full_test.py
+
+# 单独运行各 Agent 测试
+pytest tests/full_stack/test_01_database.py -v    # Database Agent
+pytest tests/full_stack/test_02_backend_api.py -v # Backend API Agent
+pytest tests/full_stack/test_03_engines.py -v     # Engine Agent (真实 LLM)
+pytest tests/full_stack/test_04_frontend.py -v    # Frontend Agent
+
+# 查看测试报告
+ls tests/full_stack/reports/
+cat tests/full_stack/reports/full_test_report_*.json | jq .
+```
+
 ### 容器化命令（Docker Compose）
 
 ```bash

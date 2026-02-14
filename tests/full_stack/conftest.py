@@ -86,8 +86,9 @@ async def test_user_token() -> dict:
         await async_session.commit()
 
         # 生成 token
+        # 注意：payload 中的 user_id 字段必须与 get_current_user 中的检查一致
         token = create_access_token(
-            {"sub": user.username, "userId": str(user.id)}
+            {"sub": user.username, "user_id": str(user.id)}
         )
 
         yield {

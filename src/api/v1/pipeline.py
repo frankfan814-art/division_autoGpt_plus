@@ -357,7 +357,9 @@ async def start_full_pipeline(
     Returns:
         任务信息
     """
+    import json
     from src.models.project import Project
+    from src.db.redis import get_redis
     from sqlalchemy import select
 
     # 验证项目存在
@@ -372,14 +374,17 @@ async def start_full_pipeline(
             message="项目不存在",
         )
 
-    # 检查是否已有流水线在运行
-    from src.tasks.celery_app import get_pipeline_status_task
-    current_status = get_pipeline_status_task(project_id)
+    # 检查是否已有流水线在运行（直接从 Redis 查询）
+    redis = await get_redis()
+    key = f"pipeline:status:{project_id}"
+    status_json = await redis.get(key)
 
-    if current_status and current_status.get("status") == "running":
-        raise BadRequestException(
-            message="已有生成任务在运行中，请等待完成或取消后再试",
-        )
+    if status_json:
+        current_status = json.loads(status_json)
+        if current_status.get("status") == "running":
+            raise BadRequestException(
+                message="已有生成任务在运行中，请等待完成或取消后再试",
+            )
 
     # 启动 Celery 任务
     from src.tasks.celery_app import run_full_pipeline
@@ -417,7 +422,9 @@ async def get_full_pipeline_status(
     Returns:
         流水线状态
     """
+    import json
     from src.models.project import Project
+    from src.db.redis import get_redis
     from sqlalchemy import select
 
     # 验证项目存在
@@ -432,11 +439,12 @@ async def get_full_pipeline_status(
             message="项目不存在",
         )
 
-    # 获取状态
-    from src.tasks.celery_app import get_pipeline_status_task
-    status_data = get_pipeline_status_task(project_id)
+    # 直接从 Redis 获取状态
+    redis = await get_redis()
+    key = f"pipeline:status:{project_id}"
+    status_json = await redis.get(key)
 
-    if not status_data:
+    if not status_json:
         # 返回空闲状态
         return ApiResponse(
             data=FullPipelineStatus(
@@ -449,6 +457,8 @@ async def get_full_pipeline_status(
                 chaptersCompleted=project.actual_chapters or 0,
             )
         )
+
+    status_data = json.loads(status_json)
 
     # 转换为 Pydantic 模型
     engines = [
@@ -511,9 +521,28 @@ async def cancel_full_pipeline(
             message="项目不存在",
         )
 
-    # 取消任务
-    from src.tasks.celery_app import cancel_pipeline_task
-    cancel_pipeline_task(project_id)
+    # 直接更新 Redis 状态为 cancelled
+    import json
+    from datetime import datetime
+    from src.db.redis import get_redis
+
+    redis = await get_redis()
+    key = f"pipeline:status:{project_id}"
+
+    status_data = {
+        "projectId": project_id,
+        "status": "cancelled",
+        "currentPhase": "",
+        "currentEngine": None,
+        "engines": [],
+        "chaptersTotal": project.target_chapters or 0,
+        "chaptersCompleted": project.actual_chapters or 0,
+        "completedAt": datetime.now().isoformat(),
+        "error": "用户取消",
+    }
+
+    await redis.set(key, json.dumps(status_data, ensure_ascii=False))
+    await redis.expire(key, 7 * 24 * 60 * 60)
 
     return ApiResponse(
         data={

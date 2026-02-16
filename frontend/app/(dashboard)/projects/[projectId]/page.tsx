@@ -6,6 +6,7 @@ import RagMetricsPanel from "../../../../components/project/RagMetricsPanel";
 import EngineFailurePanel from "../../../../components/project/EngineFailurePanel";
 import EngineTokenChart from "../../../../components/project/EngineTokenChart";
 import EngineLatencyChart from "../../../../components/project/EngineLatencyChart";
+import ProjectGenerateClient from "../../../../components/project/ProjectGenerateClient";
 import { getProjectMetrics } from "../../../../lib/api/projects";
 import { getProjectTraces } from "../../../../lib/api/traces";
 import { formatNumber, formatPercent } from "../../../../lib/utils/format";
@@ -37,12 +38,30 @@ export default async function ProjectOverviewPage({ params }: PageProps) {
       durationMs: trace.durationMs || 0,
     }));
 
+  // 从 traces 中提取引擎输出
+  const engineOutputs: Record<string, any> = {};
+  for (const trace of traces) {
+    if (trace.outputData) {
+      engineOutputs[trace.engineId] = trace.outputData;
+    }
+  }
+
   return (
     <div className="space-y-10">
       <Topbar
         title={metrics.project.name}
         subtitle="项目进度、质量与 RAG 检索综合看板。"
       />
+
+      {/* 一键生成区域 */}
+      <Section title="内容生成" description="一键执行完整流水线，生成全部目标章节。">
+        <ProjectGenerateClient
+          projectId={params.projectId}
+          totalChapters={metrics.project.targetChapters}
+          completedChapters={metrics.project.actualChapters ?? 0}
+          engineOutputs={engineOutputs}
+        />
+      </Section>
 
       <Section title="关键指标" description="掌握进度、质量与成本的实时信号。">
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">

@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from src.api.dependencies import get_db, require_auth_any
 from src.schemas.base import ApiResponse, PaginatedResponse
+from src.schemas.pipeline import FullPipelineRequest, FullPipelineStatus, EngineProgress
 from src.services.pipeline import (
     generate_chapter_pipeline,
     batch_generate_chapters,
@@ -306,7 +307,7 @@ async def list_batch_tasks(
     result = await db.execute(query)
     scalars_result = await result.scalars()
 
-    batch_tasks = scalars_result.all()
+    batch_tasks = await scalars_result.all()
 
     items = [
         {
@@ -328,4 +329,196 @@ async def list_batch_tasks(
         total=total,
         page=page,
         page_size=page_size,
+    )
+
+
+# ============================================================================
+# 一键生成 API
+# ============================================================================
+
+@router.post("/projects/{project_id}/full", response_model=ApiResponse[dict])
+async def start_full_pipeline(
+    project_id: str,
+    data: FullPipelineRequest | None = None,
+    db: AsyncSession = Depends(get_db),
+    current_user = Depends(require_auth_any),
+):
+    """
+    启动完整流水线 (M01→M14)。
+
+    一键执行所有引擎，生成全部目标章节。
+
+    Args:
+        project_id: 项目 ID
+        data: 请求参数（可选）
+        db: 数据库会话
+        current_user: 当前用户
+
+    Returns:
+        任务信息
+    """
+    from src.models.project import Project
+    from sqlalchemy import select
+
+    # 验证项目存在
+    result = await db.execute(
+        select(Project).where(Project.id == project_id)
+    )
+    project = await result.scalar_one_or_none()
+
+    if not project:
+        raise AppException(
+            code=ErrorCode.PROJECT_NOT_FOUND,
+            message="项目不存在",
+        )
+
+    # 检查是否已有流水线在运行
+    from src.tasks.celery_app import get_pipeline_status_task
+    current_status = get_pipeline_status_task(project_id)
+
+    if current_status and current_status.get("status") == "running":
+        raise BadRequestException(
+            message="已有生成任务在运行中，请等待完成或取消后再试",
+        )
+
+    # 启动 Celery 任务
+    from src.tasks.celery_app import run_full_pipeline
+
+    task = run_full_pipeline.delay(
+        project_id=project_id,
+        start_from_engine=data.start_from_engine if data else None,
+        target_chapters=data.target_chapters if data else None,
+    )
+
+    return ApiResponse(
+        data={
+            "taskId": task.id,
+            "projectId": project_id,
+            "status": "started",
+            "message": "已启动完整流水线生成任务",
+        }
+    )
+
+
+@router.get("/projects/{project_id}/full/status", response_model=ApiResponse[FullPipelineStatus])
+async def get_full_pipeline_status(
+    project_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user = Depends(require_auth_any),
+):
+    """
+    获取完整流水线状态。
+
+    Args:
+        project_id: 项目 ID
+        db: 数据库会话
+        current_user: 当前用户
+
+    Returns:
+        流水线状态
+    """
+    from src.models.project import Project
+    from sqlalchemy import select
+
+    # 验证项目存在
+    result = await db.execute(
+        select(Project).where(Project.id == project_id)
+    )
+    project = await result.scalar_one_or_none()
+
+    if not project:
+        raise AppException(
+            code=ErrorCode.PROJECT_NOT_FOUND,
+            message="项目不存在",
+        )
+
+    # 获取状态
+    from src.tasks.celery_app import get_pipeline_status_task
+    status_data = get_pipeline_status_task(project_id)
+
+    if not status_data:
+        # 返回空闲状态
+        return ApiResponse(
+            data=FullPipelineStatus(
+                projectId=project_id,
+                status="idle",
+                currentPhase="",
+                currentEngine=None,
+                engines=[],
+                chaptersTotal=project.target_chapters or 0,
+                chaptersCompleted=project.actual_chapters or 0,
+            )
+        )
+
+    # 转换为 Pydantic 模型
+    engines = [
+        EngineProgress(
+            engineId=e.get("engineId", ""),
+            engineName=e.get("engineName"),
+            status=e.get("status", "pending"),
+            startedAt=e.get("startedAt"),
+            completedAt=e.get("completedAt"),
+            error=e.get("error"),
+        )
+        for e in status_data.get("engines", [])
+    ]
+
+    return ApiResponse(
+        data=FullPipelineStatus(
+            projectId=status_data.get("projectId", project_id),
+            status=status_data.get("status", "idle"),
+            currentPhase=status_data.get("currentPhase", ""),
+            currentEngine=status_data.get("currentEngine"),
+            engines=engines,
+            chaptersTotal=status_data.get("chaptersTotal", project.target_chapters or 0),
+            chaptersCompleted=status_data.get("chaptersCompleted", project.actual_chapters or 0),
+            startedAt=status_data.get("startedAt"),
+            completedAt=status_data.get("completedAt"),
+            error=status_data.get("error"),
+        )
+    )
+
+
+@router.post("/projects/{project_id}/full/cancel", response_model=ApiResponse[dict])
+async def cancel_full_pipeline(
+    project_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user = Depends(require_auth_any),
+):
+    """
+    取消完整流水线。
+
+    Args:
+        project_id: 项目 ID
+        db: 数据库会话
+        current_user: 当前用户
+
+    Returns:
+        取消结果
+    """
+    from src.models.project import Project
+    from sqlalchemy import select
+
+    # 验证项目存在
+    result = await db.execute(
+        select(Project).where(Project.id == project_id)
+    )
+    project = await result.scalar_one_or_none()
+
+    if not project:
+        raise AppException(
+            code=ErrorCode.PROJECT_NOT_FOUND,
+            message="项目不存在",
+        )
+
+    # 取消任务
+    from src.tasks.celery_app import cancel_pipeline_task
+    cancel_pipeline_task(project_id)
+
+    return ApiResponse(
+        data={
+            "projectId": project_id,
+            "status": "cancelled",
+            "message": "已取消生成任务",
+        }
     )

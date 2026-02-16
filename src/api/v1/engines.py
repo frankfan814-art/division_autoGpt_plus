@@ -554,3 +554,142 @@ async def stream_engine_project(
         db=db,
         user=user,
     )
+
+
+# ============================================================================
+# Prompt 获取 API（用于一键生成预览功能）
+# ============================================================================
+
+@router.get(
+    "/projects/{project_id}/engines/{engine_id}/prompt",
+    response_model=ApiResponse[dict],
+    summary="获取引擎 Prompt 预览",
+    description="""
+获取指定引擎的 Prompt 模板和填充后的内容。
+
+用于在预览面板中显示引擎将要使用的 Prompt。
+
+## 路径参数
+
+| 参数 | 类型 | 描述 |
+|------|------|------|
+| project_id | string | 项目 ID |
+| engine_id | string | 引擎 ID |
+
+## 响应示例
+
+```json
+{
+  "success": true,
+  "data": {
+    "engineId": "engine.chapter-generation",
+    "engineName": "M13 章节生成引擎",
+    "templateName": "generation/m13_chapter_generation.jinja2",
+    "templateContent": "...",
+    "systemPrompt": "...",
+    "contextPrompt": "...",
+    "taskPrompt": "...",
+    "variables": {
+      "chapter_number": 1,
+      "target_word_count": 3000
+    }
+  }
+}
+```
+    """,
+)
+async def get_engine_prompt(
+    project_id: str,
+    engine_id: str,
+    chapter_number: int | None = None,
+    db: AsyncSession = Depends(get_db),
+    user = Depends(get_current_user),
+):
+    """获取引擎 Prompt 预览。"""
+    from src.models.project import Project
+    from src.models.engine_trace import EngineTrace
+    from src.prompts import get_prompt_builder
+    from src.engines import get_registry
+    from sqlalchemy import select
+    from pathlib import Path
+
+    # 验证项目存在
+    result = await db.execute(
+        select(Project).where(Project.id == project_id)
+    )
+    project = await result.scalar_one_or_none()
+
+    if not project:
+        raise AppException(
+            code=ErrorCode.PROJECT_NOT_FOUND,
+            message="项目不存在",
+        )
+
+    # 获取引擎
+    registry = get_registry()
+    engine_class = registry.get_engine_class(engine_id)
+
+    if not engine_class:
+        raise AppException(
+            code=ErrorCode.ENGINE_NOT_FOUND,
+            message=f"引擎不存在: {engine_id}",
+        )
+
+    # 获取引擎元信息
+    engine_metadata = registry.get_metadata(engine_id)
+
+    # 获取模板名称
+    template_name = getattr(engine_class, "template_name", None)
+    if not template_name:
+        # 尝试从元信息获取
+        template_name = engine_metadata.get("template_name") if engine_metadata else None
+
+    # 获取模板内容
+    template_content = None
+    prompt_builder = get_prompt_builder()
+
+    if template_name:
+        try:
+            template_path = Path(prompt_builder.template_dir) / template_name
+            if template_path.exists():
+                template_content = template_path.read_text(encoding="utf-8")
+        except Exception as e:
+            logger.warning(f"读取模板文件失败: {e}")
+
+    # 获取最近一次执行的 trace（包含实际使用的 Prompt）
+    trace_result = await db.execute(
+        select(EngineTrace)
+        .where(
+            EngineTrace.project_id == project_id,
+            EngineTrace.engine_id == engine_id,
+        )
+        .order_by(EngineTrace.created_at.desc())
+        .limit(1)
+    )
+    last_trace = await trace_result.scalar_one_or_none()
+
+    # 构建变量预览
+    variables = {
+        "project_name": project.name,
+        "project_id": project_id,
+    }
+
+    if chapter_number:
+        variables["chapter_number"] = chapter_number
+
+    # 如果有历史执行记录，添加更多上下文
+    if last_trace and last_trace.input_data:
+        variables.update(last_trace.input_data)
+
+    return ApiResponse(
+        data={
+            "engineId": engine_id,
+            "engineName": engine_metadata.get("engine_name") if engine_metadata else engine_id,
+            "templateName": template_name,
+            "templateContent": template_content,
+            "lastExecutedAt": last_trace.created_at.isoformat() if last_trace else None,
+            "variables": variables,
+            "lastInputData": last_trace.input_data if last_trace else None,
+            "lastOutputData": last_trace.output_data if last_trace else None,
+        }
+    )

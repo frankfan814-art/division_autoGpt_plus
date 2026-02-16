@@ -27,7 +27,7 @@ export async function startFullPipeline(
   projectId: string,
   request?: FullPipelineRequest
 ): Promise<ApiResponse<{ taskId: string; projectId: string; status: string; message: string }>> {
-  return apiPost(`/api/v1/pipeline/projects/${projectId}/full`, request || {});
+  return apiPost(`/pipeline/projects/${projectId}/full`, request || {});
 }
 
 /**
@@ -39,7 +39,7 @@ export async function startFullPipeline(
 export async function getFullPipelineStatus(
   projectId: string
 ): Promise<ApiResponse<FullPipelineStatus>> {
-  return apiGet(`/api/v1/pipeline/projects/${projectId}/full/status`);
+  return apiGet(`/pipeline/projects/${projectId}/full/status`);
 }
 
 /**
@@ -51,7 +51,7 @@ export async function getFullPipelineStatus(
 export async function cancelFullPipeline(
   projectId: string
 ): Promise<ApiResponse<{ projectId: string; status: string; message: string }>> {
-  return apiPost(`/api/v1/pipeline/projects/${projectId}/full/cancel`, {});
+  return apiPost(`/pipeline/projects/${projectId}/full/cancel`, {});
 }
 
 /**
@@ -70,7 +70,7 @@ export async function getEnginePrompt(
   chapterNumber?: number
 ): Promise<ApiResponse<EnginePromptPreview>> {
   const params = chapterNumber ? `?chapter_number=${chapterNumber}` : "";
-  return apiGet(`/api/v1/engines/projects/${projectId}/engines/${engineId}/prompt${params}`);
+  return apiGet(`/engines/projects/${projectId}/engines/${engineId}/prompt${params}`);
 }
 
 // ========== 轮询工具 ==========

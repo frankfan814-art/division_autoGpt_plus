@@ -1,4 +1,4 @@
-import Placeholder from "../../../../components/common/Placeholder";
+import Placeholder from "../../../components/common/Placeholder";
 
 export default function ProfilePage() {
   return (

@@ -1,5 +1,5 @@
-import Topbar from "../../../../../components/layout/Topbar";
-import ProjectSettingsEditor from "../../../../../components/settings/ProjectSettingsEditor";
+import Topbar from "../../../../components/layout/Topbar";
+import ProjectSettingsEditor from "../../../../components/settings/ProjectSettingsEditor";
 import {
   getArtifacts,
   getCultivationSystem,

@@ -668,7 +668,9 @@ class FoundationValidatorService:
                     Faction.project_id == project_id
                 )
             )
-            factions = faction_result.scalars().all()
+            scalars_result = await faction_result.scalars()
+
+            factions = await scalars_result.all()
 
             if factions and cultivation:
                 # 检查势力境界是否在修炼体系的境界范围内
@@ -697,7 +699,7 @@ class FoundationValidatorService:
                     GoldenFinger.project_id == project_id
                 )
             )
-            golden_finger = gf_result.scalar_one_or_none()
+            golden_finger = await gf_result.scalar_one_or_none()
 
             if golden_finger and cultivation:
                 # 检查金手指的成长机制是否与修炼体系匹配
@@ -820,7 +822,9 @@ class FoundationValidatorService:
                     Faction.project_id == project_id
                 )
             )
-            m07_result = result.scalars().all()
+            scalars_result = await result.scalars()
+
+            m07_result = await scalars_result.all()
             engine_status["M07"] = len(m07_result) > 0
 
         except ImportError:
@@ -903,7 +907,9 @@ class FoundationValidatorService:
                         Faction.project_id == project_id
                     )
                 )
-                factions = result.scalars().all()
+                scalars_result = await result.scalars()
+
+                factions = await scalars_result.all()
                 faction_count = len(factions)
                 richness_score += min(faction_count * 5, 25)  # 最多 25 分
                 richness_details["factions"] = faction_count

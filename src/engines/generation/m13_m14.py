@@ -140,7 +140,15 @@ class M13ChapterGenerationEngine(JSONOutputEngine):
             f"words={post_result.word_count}, issues={len(post_result.issues)}"
         )
 
-        return final_output
+        # 返回 EngineResult 对象，而不是字典
+        from src.engines.task import EngineResult, ExecutionMetrics
+
+        return EngineResult.success_result(
+            task_id=task.task_id,
+            engine_id=self.engine_id,
+            output=final_output,
+            metrics=ExecutionMetrics(),  # 简化版本，实际应该跟踪 metrics
+        )
 
     async def _execute_stage1(self, task: EngineTask) -> dict[str, Any]:
         """执行 Stage1：生成章节骨架。"""
@@ -494,7 +502,9 @@ class M14QualityReviewEngine(JSONOutputEngine):
                             .order_by(FactModel.chapter.desc())
                             .limit(limit)
                         )
-                        facts = result.scalars().all()
+                        scalars_result = await result.scalars()
+
+                        facts = await scalars_result.all()
                         self._db_facts = [
                             {
                                 "id": f.id,

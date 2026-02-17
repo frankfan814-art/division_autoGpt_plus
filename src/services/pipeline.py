@@ -264,7 +264,9 @@ class DualTrackValidationService:
                 Foreshadowing.project_id == chapter.project_id
             )
         )
-        foreshadowings = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        foreshadowings = await scalars_result.all()
 
         # 检查是否有需要在本章回收但未回收的伏笔
         for foreshadowing in foreshadowings:
@@ -296,7 +298,8 @@ class DualTrackValidationService:
                         Character.project_id == chapter.project_id,
                     )
                 )
-                return list(result.scalars().all())
+                scalars_result = await result.scalars()
+        return list(await scalars_result.all())
 
         # 如果没有明确指定，获取项目所有人物
         result = await self.db.execute(
@@ -304,7 +307,8 @@ class DualTrackValidationService:
                 Character.project_id == chapter.project_id
             )
         )
-        return list(result.scalars().all())
+        scalars_result = await result.scalars()
+        return list(await scalars_result.all())
 
     async def _check_attribute_changes(
         self, character: Character, chapter: Chapter
@@ -1013,7 +1017,9 @@ class GenerationPipeline:
                 ChapterVersion.id != str(chapter_version.id),
             )
         )
-        for v in other_versions.scalars():
+        scalars_result = await other_versions.scalars()
+        versions = await scalars_result.all()
+        for v in versions:
             v.is_current = 0
 
         await self.db.commit()
@@ -1202,7 +1208,9 @@ class GenerationPipeline:
             )
             .order_by(EngineTrace.created_at)
         )
-        traces = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        traces = await scalars_result.all()
 
         for trace in traces:
             if trace.output_data:

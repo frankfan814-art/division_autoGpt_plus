@@ -1,6 +1,6 @@
-import Topbar from "../../../../../components/layout/Topbar";
-import Section from "../../../../../components/common/Section";
-import ForeshadowingEditor from "../../../../../components/foreshadowing/ForeshadowingEditor";
+import Topbar from "../../../../components/layout/Topbar";
+import Section from "../../../../components/common/Section";
+import ForeshadowingEditor from "../../../../components/foreshadowing/ForeshadowingEditor";
 import { getForeshadowing } from "../../../../../lib/api/foreshadowing";
 
 interface PageProps {

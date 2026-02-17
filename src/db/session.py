@@ -67,7 +67,7 @@ async def _run_in_threadpool(func: Callable[..., T], *args, **kwargs) -> T:
     Returns:
         函数执行结果
     """
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     return await loop.run_in_executor(None, lambda: func(*args, **kwargs))
 
 
@@ -166,6 +166,13 @@ class AsyncSessionWrapper:
 class AsyncResultProxy:
     """异步 Result 代理，包装同步 Result 并提供异步方法。"""
 
+    # 显式定义的方法列表，避免 __getattr__ 代理
+    _ASYNC_METHODS = frozenset({
+        'scalar', 'scalar_one', 'scalar_one_or_none', 'fetchall', 'fetchone',
+        'fetchmany', 'all', 'first', 'one', 'one_or_none', 'partitions', 'scalars',
+        'close', 'columns', 'mappings'
+    })
+
     def __init__(self, sync_result):
         self._sync_result = sync_result
 
@@ -213,13 +220,25 @@ class AsyncResultProxy:
         """异步获取分区结果。"""
         return await _run_in_threadpool(self._sync_result.partitions, size)
 
+    async def scalars(self, index=0):
+        """异步获取 ScalarResult 并返回 AsyncScalarResultProxy。"""
+        sync_scalar_result = await _run_in_threadpool(self._sync_result.scalars, index)
+        return AsyncScalarResultProxy(sync_scalar_result)
+
     async def __aiter__(self):
         """异步迭代器支持。"""
         rows = await _run_in_threadpool(self._sync_result.all)
         return _AsyncIteratorWrapper(iter(rows))
 
     def __getattr__(self, name):
-        """代理其他属性到同步 Result。"""
+        """代理其他属性到同步 Result。
+
+        注意：不会覆盖显式定义的异步方法。
+        """
+        # 避免代理已显式定义的异步方法
+        if name in self._ASYNC_METHODS:
+            raise AttributeError(f"'{type(self).__name__}' has no attribute '{name}'")
+
         attr = getattr(self._sync_result, name)
         if callable(attr):
             async def wrapped(*args, **kwargs):
@@ -242,6 +261,43 @@ class _AsyncIteratorWrapper:
             return next(self._sync_iterator)
         except StopIteration:
             raise StopAsyncIteration
+
+
+class AsyncScalarResultProxy:
+    """异步 ScalarResult 代理，包装同步 ScalarResult 并提供异步方法。"""
+
+    def __init__(self, sync_scalar_result):
+        self._sync_scalar_result = sync_scalar_result
+
+    async def all(self):
+        """异步获取所有结果（作为列表）。"""
+        return await _run_in_threadpool(self._sync_scalar_result.all)
+
+    async def first(self):
+        """异步获取第一行结果。"""
+        return await _run_in_threadpool(self._sync_scalar_result.first)
+
+    async def one(self):
+        """异步获取唯一行结果。"""
+        return await _run_in_threadpool(self._sync_scalar_result.one)
+
+    async def one_or_none(self):
+        """异步获取唯一行结果（可能为 None）。"""
+        return await _run_in_threadpool(self._sync_scalar_result.one_or_none)
+
+    async def __aiter__(self):
+        """异步迭代器支持。"""
+        rows = await _run_in_threadpool(self._sync_scalar_result.all)
+        return _AsyncIteratorWrapper(iter(rows))
+
+    def __getattr__(self, name):
+        """代理其他属性到同步 ScalarResult。"""
+        attr = getattr(self._sync_scalar_result, name)
+        if callable(attr):
+            async def wrapped(*args, **kwargs):
+                return await _run_in_threadpool(attr, *args, **kwargs)
+            return wrapped
+        return attr
 
 
 @asynccontextmanager

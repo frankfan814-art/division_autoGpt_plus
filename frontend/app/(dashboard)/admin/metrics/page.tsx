@@ -1,6 +1,6 @@
-import Topbar from "../../../../components/layout/Topbar";
-import Section from "../../../../components/common/Section";
-import AdminMetricsTable from "../../../../components/project/AdminMetricsTable";
+import Topbar from "../../../components/layout/Topbar";
+import Section from "../../../components/common/Section";
+import AdminMetricsTable from "../../../components/project/AdminMetricsTable";
 import { getProjects, getProjectMetrics } from "../../../../lib/api/projects";
 
 export default async function AdminMetricsPage() {

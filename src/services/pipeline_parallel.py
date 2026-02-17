@@ -929,7 +929,9 @@ class ParallelGenerationPipeline:
             )
             .order_by(EngineTrace.created_at)
         )
-        traces = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        traces = await scalars_result.all()
 
         for trace in traces:
             if trace.output_data:

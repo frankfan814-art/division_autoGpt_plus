@@ -23,8 +23,6 @@ from uuid import uuid4
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from httpx import AsyncClient, ASGITransport
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-from sqlalchemy.orm import sessionmaker
 
 from src.main import app
 from src.models.base import Base
@@ -90,8 +88,8 @@ class Novel20ChaptersTest:
 
     def __init__(self):
         self.client: AsyncClient | None = None
-        self.db: AsyncSession | None = None
-        self.engine = None
+        self.sync_engine = None
+        self.sync_session_maker = None
         self.user_id: str | None = None
         self.project_id: str | None = None
         self.token: str | None = None
@@ -102,41 +100,39 @@ class Novel20ChaptersTest:
         log_step(0, 10)
         log("初始化测试环境...")
 
-        # 创建数据库引擎
-        self.engine = create_async_engine(
-            TEST_DATABASE_URL,
+        # 使用同步引擎 + AsyncSessionWrapper（与服务层保持一致）
+        from sqlalchemy import create_engine as sync_create_engine
+        from sqlalchemy.orm import sessionmaker as sync_sessionmaker
+        from src.db.session import AsyncSessionWrapper, _run_in_threadpool
+
+        self.sync_engine = sync_create_engine(
+            f"sqlite:///{TEST_DB_PATH}",
             echo=False,
-        )
-        async_session_maker = sessionmaker(
-            self.engine, class_=AsyncSession, expire_on_commit=False
+            connect_args={"check_same_thread": False}
         )
 
         # 创建表
-        async with self.engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
+        Base.metadata.create_all(self.sync_engine)
 
-        # 创建数据库会话（用于测试直接操作数据库）
-        self.test_db = async_session_maker()
+        # 创建同步会话工厂
+        self.sync_session_maker = sync_sessionmaker(
+            bind=self.sync_engine, autocommit=False, autoflush=False
+        )
 
-        # 创建HTTP客户端（使用项目的AsyncSessionWrapper）
+        # 创建数据库会话（使用 AsyncSessionWrapper 包装同步会话）
+        sync_session = self.sync_session_maker()
+        self.test_db = AsyncSessionWrapper(sync_session)
+
+        # 创建HTTP客户端
         from src.api.dependencies import get_db
-        import asyncio
 
         async def override_get_db():
-            # 为每个请求创建一个新的AsyncSessionWrapper
-            from src.db.session import AsyncSessionWrapper, _run_in_threadpool
-            from sqlalchemy.orm import sessionmaker
-
-            # 同步版本的引擎和会话工厂
-            from sqlalchemy import create_engine
-            sync_engine = create_engine(f"sqlite:///{TEST_DB_PATH}", echo=False)
-            SessionLocal_sync = sessionmaker(bind=sync_engine, autocommit=False, autoflush=False)
-            sync_session = SessionLocal_sync()
-            async_wrapper = AsyncSessionWrapper(sync_session)
+            # 为每个请求创建一个新的 AsyncSessionWrapper
+            sync_sess = self.sync_session_maker()
+            async_wrapper = AsyncSessionWrapper(sync_sess)
             try:
                 yield async_wrapper
             finally:
-                # 确保事务被提交后再关闭会话
                 try:
                     await async_wrapper.commit()
                 except Exception:
@@ -162,8 +158,8 @@ class Novel20ChaptersTest:
         if self.test_db:
             await self.test_db.close()
 
-        if self.engine:
-            await self.engine.dispose()
+        if self.sync_engine:
+            self.sync_engine.dispose()
 
         # 保留数据库文件用于调试
         log_info(f"测试数据库已保存到: {TEST_DB_PATH}")
@@ -248,7 +244,7 @@ class Novel20ChaptersTest:
                     EngineTrace.project_id == self.project_id
                 )
             )
-            trace = result.scalar_one_or_none()
+            trace = await result.scalar_one_or_none()
 
             if trace:
                 if trace.status == "success":
@@ -451,7 +447,8 @@ class Novel20ChaptersTest:
                 Chapter.project_id == self.project_id
             ).order_by(Chapter.chapter_number)
         )
-        chapters = result.scalars().all()
+        scalars_result = await result.scalars()
+        chapters = await scalars_result.all()
 
         verification = {
             "total_count": len(chapters),
@@ -493,7 +490,8 @@ class Novel20ChaptersTest:
                 QualityReport.project_id == self.project_id
             )
         )
-        reports = result.scalars().all()
+        scalars_result = await result.scalars()
+        reports = await scalars_result.all()
 
         report_summary = {
             "total": len(reports),
@@ -564,7 +562,7 @@ class Novel20ChaptersTest:
                     EngineTrace.status == "success"
                 )
             )
-            success_engines = result.scalar() or 0
+            success_engines = await result.scalar() or 0
             log_info(f"成功执行的引擎数量: {success_engines}/11")
 
             # 6. 生成20章（如果基础引擎成功）

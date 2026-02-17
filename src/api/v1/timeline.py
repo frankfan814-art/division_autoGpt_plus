@@ -54,7 +54,7 @@ async def get_timeline(
     )
     scalars_result = await result.scalars()
 
-    events = scalars_result.all()
+    events = await scalars_result.all()
     items = [
         {
             "id": e.id,

@@ -140,7 +140,8 @@ class ProjectService:
             .offset(skip)
             .limit(limit)
         )
-        return list(result.scalars().all())
+        scalars_result = await result.scalars()
+        return list(await scalars_result.all())
 
     async def to_detail(self, project: Project) -> ProjectDetail:
         """

@@ -1,6 +1,6 @@
-import Topbar from "../../../../../components/layout/Topbar";
-import Section from "../../../../../components/common/Section";
-import VolumeEditor from "../../../../../components/volumes/VolumeEditor";
+import Topbar from "../../../../components/layout/Topbar";
+import Section from "../../../../components/common/Section";
+import VolumeEditor from "../../../../components/volumes/VolumeEditor";
 import { getVolumes } from "../../../../../lib/api/volumes";
 
 interface PageProps {

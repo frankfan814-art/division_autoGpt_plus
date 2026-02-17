@@ -1,6 +1,6 @@
-import Topbar from "../../../../../components/layout/Topbar";
-import Section from "../../../../../components/common/Section";
-import TimelineEditor from "../../../../../components/timeline/TimelineEditor";
+import Topbar from "../../../../components/layout/Topbar";
+import Section from "../../../../components/common/Section";
+import TimelineEditor from "../../../../components/timeline/TimelineEditor";
 import { getTimeline } from "../../../../../lib/api/timeline";
 
 interface PageProps {

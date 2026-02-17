@@ -1,8 +1,8 @@
-import Topbar from "../../../../../components/layout/Topbar";
-import Section from "../../../../../components/common/Section";
-import StatCard from "../../../../../components/common/StatCard";
-import QualityTrendChart from "../../../../../components/quality/QualityTrendChart";
-import QualityReportList from "../../../../../components/quality/QualityReportList";
+import Topbar from "../../../../components/layout/Topbar";
+import Section from "../../../../components/common/Section";
+import StatCard from "../../../../components/common/StatCard";
+import QualityTrendChart from "../../../../components/quality/QualityTrendChart";
+import QualityReportList from "../../../../components/quality/QualityReportList";
 import { getQualityMetrics, getQualityReports } from "../../../../../lib/api/quality";
 import { formatPercent } from "../../../../../lib/utils/format";
 import { Award, AlertTriangle, BarChart3 } from "lucide-react";

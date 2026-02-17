@@ -34,7 +34,8 @@ class CharacterService:
             query = query.where(Character.role == role)
         query = query.offset(skip).limit(limit)
         result = await self.db.execute(query)
-        return list(result.scalars().all())
+        scalars_result = await result.scalars()
+        return list(await scalars_result.all())
 
     async def get_character(self, character_id: str) -> Character | None:
         result = await self.db.execute(

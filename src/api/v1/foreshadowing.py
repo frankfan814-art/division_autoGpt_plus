@@ -102,7 +102,7 @@ async def create_foreshadowing_plan(
     )
     scalars_result = await result.scalars()
 
-    foreshadowings = scalars_result.all()
+    foreshadowings = await scalars_result.all()
 
     # 构建响应数据
     foreshadowing_list = [
@@ -154,7 +154,7 @@ async def get_foreshadowing(
     )
     scalars_result = await result.scalars()
 
-    items = scalars_result.all()
+    items = await scalars_result.all()
     return PaginatedResponse(
         items=[
             {

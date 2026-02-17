@@ -561,7 +561,7 @@ async def list_tasks(
     result = await db.execute(query)
     scalars_result = await result.scalars()
 
-    traces = scalars_result.all()
+    traces = await scalars_result.all()
 
     # 转换为响应格式
     items = [

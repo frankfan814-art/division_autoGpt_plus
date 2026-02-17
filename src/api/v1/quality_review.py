@@ -49,7 +49,7 @@ async def list_reports(
     result = await db.execute(query)
     scalars_result = await result.scalars()
 
-    reports = scalars_result.all()
+    reports = await scalars_result.all()
 
     return ApiResponse(data=[_report_to_dict(r) for r in reports])
 
@@ -163,7 +163,7 @@ async def export_reports(
     result = await db.execute(query)
     scalars_result = await result.scalars()
 
-    reports = scalars_result.all()
+    reports = await scalars_result.all()
 
     if format == "json":
         # JSON 格式
@@ -276,7 +276,7 @@ async def get_quality_statistics(
     )
     scalars_result = await result.scalars()
 
-    reports = scalars_result.all()
+    reports = await scalars_result.all()
 
     if not reports:
         return ApiResponse(data={

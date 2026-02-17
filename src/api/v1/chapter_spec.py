@@ -154,7 +154,7 @@ async def list_chapter_specs(
     )
     scalars_result = await result.scalars()
 
-    chapters = scalars_result.all()
+    chapters = await scalars_result.all()
 
     items = []
     for chapter in chapters:
@@ -187,7 +187,8 @@ async def list_chapter_specs(
             Chapter.skeleton.isnot(None),
         )
     )
-    total = len(count_result.scalars().all())
+    scalars_result = await count_result.scalars()
+    total = len(await scalars_result.all())
 
     return PaginatedResponse(items=items, total=total, page=page, page_size=page_size)
 

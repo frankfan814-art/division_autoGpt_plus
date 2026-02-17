@@ -1,5 +1,5 @@
-import Topbar from "../../../../../components/layout/Topbar";
-import ChaptersPageContent from "../../../../../components/chapter/ChaptersPageContent";
+import Topbar from "../../../../components/layout/Topbar";
+import ChaptersPageContent from "../../../../components/chapter/ChaptersPageContent";
 import { getChapters } from "../../../../../lib/api/chapters";
 import { getQualityReports } from "../../../../../lib/api/quality";
 

@@ -137,7 +137,8 @@ class FactDecayManager:
                     )
                 )
             )
-            facts = result.scalars().all()
+            scalars_result = await result.scalars()
+            facts = await scalars_result.all()
 
             stats = {
                 "total_facts": len(facts),
@@ -312,7 +313,8 @@ class FactDecayManager:
             result = await db.execute(
                 select(Fact).where(Fact.project_id == project_id)
             )
-            facts = result.scalars().all()
+            scalars_result = await result.scalars()
+            facts = await scalars_result.all()
 
             active_facts = [f for f in facts if f.is_active]
             archived_facts = [f for f in facts if not f.is_active]

@@ -188,10 +188,10 @@ class ChapterPostProcessor:
 
     def _normalize_quotes(self, text: str) -> str:
         """标准化引号。"""
-        # 英文双引号 -> 中文双引号
-        text = re.sub(r'"([^"]*)"', r'\u201c\1\u201d', text)
+        # 英文双引号 -> 中文双引号（使用实际 Unicode 字符）
+        text = re.sub(r'"([^"]*)"', '"\1"', text)
         # 英文单引号 -> 中文单引号（谨慎处理）
-        text = re.sub(r"'([^']*)'", r'\u2018\1\u2019', text)
+        text = re.sub(r"'([^']*)'", "'\1'", text)
         return text
 
     def _extract_segments(
@@ -379,7 +379,9 @@ class ChapterPostProcessor:
                 Fact.chapter <= chapter_number,
             )
         )
-        facts = fact_result.scalars().all()
+        scalars_result = await fact_result.scalars()
+
+        facts = await scalars_result.all()
 
         # 2. 匹配内容中的事实引用
         for fact in facts:
@@ -416,7 +418,9 @@ class ChapterPostProcessor:
                 ProjectSetting.project_id == project_id
             )
         )
-        settings = setting_result.scalars().all()
+        scalars_result = await setting_result.scalars()
+
+        settings = await scalars_result.all()
 
         for setting in settings:
             # 检查设定内容
@@ -437,7 +441,9 @@ class ChapterPostProcessor:
                 Foreshadowing.project_id == project_id
             )
         )
-        foreshadowings = foreshadowing_result.scalars().all()
+        scalars_result = await foreshadowing_result.scalars()
+
+        foreshadowings = await scalars_result.all()
 
         for foreshadowing in foreshadowings:
             # 检查伏笔内容或标题
@@ -458,7 +464,9 @@ class ChapterPostProcessor:
                 CharacterState.last_appeared_chapter <= chapter_number,
             )
         )
-        char_states = character_result.scalars().all()
+        scalars_result = await character_result.scalars()
+
+        char_states = await scalars_result.all()
 
         for state in char_states:
             # 检查人物名称

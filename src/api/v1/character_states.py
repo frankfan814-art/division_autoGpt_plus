@@ -54,7 +54,7 @@ async def get_character_states(
     )
     scalars_result = await result.scalars()
 
-    states = scalars_result.all()
+    states = await scalars_result.all()
     items = [
         {
             "id": s.id,

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Topbar from "../../../../components/layout/Topbar";
-import Section from "../../../../components/common/Section";
-import Toast from "../../../../components/common/Toast";
+import Topbar from "../../../components/layout/Topbar";
+import Section from "../../../components/common/Section";
+import Toast from "../../../components/common/Toast";
 import { createProject } from "../../../../lib/api/projects";
 import { FolderOpen, Target, BookOpen, Sparkles } from "lucide-react";
 

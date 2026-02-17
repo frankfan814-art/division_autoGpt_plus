@@ -149,7 +149,9 @@ class ConsistencyValidationService:
             .where(TimelineEvent.project_id == project_id)
             .order_by(TimelineEvent.chapter)
         )
-        events = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        events = await scalars_result.all()
 
         if not events:
             return [
@@ -189,7 +191,9 @@ class ConsistencyValidationService:
             .where(Volume.project_id == project_id)
             .order_by(Volume.volume_number)
         )
-        volumes = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        volumes = await scalars_result.all()
 
         if not volumes:
             return [
@@ -261,7 +265,9 @@ class ConsistencyValidationService:
         result = await self.db.execute(
             select(Foreshadowing).where(Foreshadowing.project_id == project_id)
         )
-        foreshadowings = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        foreshadowings = await scalars_result.all()
 
         # 获取最大章节号
         from sqlalchemy import func, select
@@ -340,7 +346,9 @@ class ConsistencyValidationService:
             )
             .order_by(CharacterState.chapter.desc())
         )
-        states = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        states = await scalars_result.all()
 
         # 按角色分组
         character_states: dict[str, list[CharacterState]] = {}

@@ -1,6 +1,6 @@
-import Topbar from "../../../../../components/layout/Topbar";
-import Section from "../../../../../components/common/Section";
-import FactionEditor from "../../../../../components/factions/FactionEditor";
+import Topbar from "../../../../components/layout/Topbar";
+import Section from "../../../../components/common/Section";
+import FactionEditor from "../../../../components/factions/FactionEditor";
 import { getFactions } from "../../../../../lib/api/factions";
 
 interface PageProps {

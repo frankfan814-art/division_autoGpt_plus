@@ -214,7 +214,8 @@ class QualityRuleService:
             query = query.where(QualityRule.category == category)
 
         result = await self.db.execute(query.order_by(QualityRule.weight.desc()))
-        return list(result.scalars().all())
+        scalars_result = await result.scalars()
+        return list(await scalars_result.all())
 
 
 class QualityScoringService:
@@ -617,7 +618,8 @@ class ChapterVersionService:
             .order_by(ChapterVersion.version_number.desc())
             .limit(limit)
         )
-        return list(result.scalars().all())
+        scalars_result = await result.scalars()
+        return list(await scalars_result.all())
 
     async def revert_to_version(
         self,
@@ -973,7 +975,9 @@ class QualityMetricsService:
             select(QualityReport)
             .where(QualityReport.project_id == project_id)
         )
-        reports = issues_result.scalars().all()
+        scalars_result = await issues_result.scalars()
+
+        reports = await scalars_result.all()
 
         issue_counts = {}
         for report in reports:
@@ -1086,7 +1090,8 @@ class ReaderFeedbackService:
         result = await self.db.execute(
             query.order_by(ReaderFeedback.created_at.desc())
         )
-        return list(result.scalars().all())
+        scalars_result = await result.scalars()
+        return list(await scalars_result.all())
 
     async def get_feedback_summary(
         self,
@@ -1109,7 +1114,9 @@ class ReaderFeedbackService:
             .order_by(ReaderFeedback.created_at.desc())
             .limit(limit)
         )
-        feedbacks = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        feedbacks = await scalars_result.all()
 
         # 统计
         total_count = len(feedbacks)

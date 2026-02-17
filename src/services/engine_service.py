@@ -392,7 +392,7 @@ class EngineService:
         )
 
         scalars_result = await result.scalars()
-        traces = scalars_result.all()
+        traces = await scalars_result.all()
 
         return {
             "project_id": project_id,
@@ -443,7 +443,7 @@ class EngineService:
 
         result = await self.db.execute(query)
         scalars_result = await result.scalars()
-        return list(scalars_result.all())
+        return list(await scalars_result.all())
 
     async def count_traces(
         self,

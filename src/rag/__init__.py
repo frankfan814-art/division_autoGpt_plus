@@ -654,7 +654,8 @@ class RetrievalCoordinator:
                 )
 
                 result = await db.execute(stmt)
-                vector_chunks = result.scalars().all()
+                scalars_result = await result.scalars()
+                vector_chunks = await scalars_result.all()
 
                 # 转换为 Chunk 对象
                 for vc in vector_chunks:
@@ -710,7 +711,8 @@ class RetrievalCoordinator:
                 )
 
                 result = await db.execute(stmt)
-                vector_chunks = result.scalars().all()
+                scalars_result = await result.scalars()
+                vector_chunks = await scalars_result.all()
 
                 # 转换为 Chunk 对象
                 for vc in vector_chunks:
@@ -867,7 +869,8 @@ class RetrievalCoordinator:
                     stmt = stmt.where(VectorChunk.memory_level == filters["memory_level"])
 
                 result = await db.execute(stmt)
-                vector_chunks = result.scalars().all()
+                scalars_result = await result.scalars()
+                vector_chunks = await scalars_result.all()
 
                 for vc in vector_chunks:
                     chunks.append(
@@ -960,7 +963,9 @@ class IndexManager:
             result = await db.execute(
                 select(ProjectSetting).where(ProjectSetting.project_id == project_id)
             )
-            settings = result.scalars().all()
+            scalars_result = await result.scalars()
+
+            settings = await scalars_result.all()
 
             chunks: list[Chunk] = []
             for setting in settings:
@@ -1003,7 +1008,9 @@ class IndexManager:
                 query = query.where(Fact.chapter == chapter_number)
 
             result = await db.execute(query)
-            facts = result.scalars().all()
+            scalars_result = await result.scalars()
+
+            facts = await scalars_result.all()
 
             chunks: list[Chunk] = []
             for fact in facts:
@@ -1079,7 +1086,9 @@ class IndexManager:
                 query = query.where(Foreshadowing.resolution_chapter == chapter_number)
 
             result = await db.execute(query)
-            foreshadowings = result.scalars().all()
+            scalars_result = await result.scalars()
+
+            foreshadowings = await scalars_result.all()
 
             chunks: list[Chunk] = []
             for fs in foreshadowings:
@@ -1113,7 +1122,9 @@ class IndexManager:
             result = await db.execute(
                 select(VectorChunk).where(VectorChunk.project_id == project_id)
             )
-            chunks = result.scalars().all()
+            scalars_result = await result.scalars()
+
+            chunks = await scalars_result.all()
             for chunk in chunks:
                 await db.delete(chunk)
             await db.commit()

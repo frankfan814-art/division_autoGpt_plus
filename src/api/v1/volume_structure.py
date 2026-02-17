@@ -54,7 +54,7 @@ async def get_volume_structure(
     )
     scalars_result = await result.scalars()
 
-    volumes = scalars_result.all()
+    volumes = await scalars_result.all()
     items = [
         {
             "id": v.id,

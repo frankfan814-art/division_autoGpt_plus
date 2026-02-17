@@ -1,7 +1,7 @@
-import Topbar from "../../../../../../components/layout/Topbar";
-import Section from "../../../../../../components/common/Section";
-import ChapterEditor from "../../../../../../components/chapter/ChapterEditor";
-import QualityReportSummary from "../../../../../../components/quality/QualityReportSummary";
+import Topbar from "../../../../../components/layout/Topbar";
+import Section from "../../../../../components/common/Section";
+import ChapterEditor from "../../../../../components/chapter/ChapterEditor";
+import QualityReportSummary from "../../../../../components/quality/QualityReportSummary";
 import { getChapterByNumber, getChapterVersions } from "../../../../../../lib/api/chapters";
 import { getQualityReportByChapter } from "../../../../../../lib/api/quality";
 import { clampText, formatNumber } from "../../../../../../lib/utils/format";

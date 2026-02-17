@@ -203,7 +203,9 @@ class CharacterStateService:
                 CharacterState.project_id == project_id
             )
             result = await session.execute(stmt)
-            states = result.scalars().all()
+            scalars_result = await result.scalars()
+
+            states = await scalars_result.all()
 
             items = set()
             for state in states:
@@ -277,7 +279,9 @@ class CharacterStateService:
                 CharacterState.project_id == project_id
             )
             result = await session.execute(stmt)
-            states = result.scalars().all()
+            scalars_result = await result.scalars()
+
+            states = await scalars_result.all()
 
             return [
                 {
@@ -390,7 +394,9 @@ class CharacterStateSnapshotService:
 
             query = query.order_by(CharacterStateSnapshot.chapter_number.desc()).limit(limit)
             result = await session.execute(query)
-            snapshots = result.scalars().all()
+            scalars_result = await result.scalars()
+
+            snapshots = await scalars_result.all()
 
             return [
                 {
@@ -483,7 +489,9 @@ class CharacterStateSnapshotService:
 
             query = query.order_by(CharacterStateSnapshot.chapter_number.asc())
             result = await session.execute(query)
-            snapshots = result.scalars().all()
+            scalars_result = await result.scalars()
+
+            snapshots = await scalars_result.all()
 
             trajectory = []
             for s in snapshots:
@@ -534,7 +542,9 @@ class CharacterStateSnapshotService:
                 ).distinct(CharacterStateSnapshot.character_id)
 
             result = await session.execute(subquery)
-            snapshots = result.scalars().all()
+            scalars_result = await result.scalars()
+
+            snapshots = await scalars_result.all()
 
             # 构建节点
             nodes = [

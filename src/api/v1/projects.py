@@ -463,7 +463,7 @@ async def list_project_chapters(
     query = query.offset(skip).limit(limit)
     result = await db.execute(query)
     scalars_result = await result.scalars()
-    chapters = scalars_result.all()
+    chapters = await scalars_result.all()
 
     # 转换为 DTO
     items = [

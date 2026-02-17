@@ -92,7 +92,9 @@ class FactMerger:
             query = query.where(Fact.metadata["entity_id"].astext == entity_id)
 
         result = await db.execute(query)
-        facts = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        facts = await scalars_result.all()
 
         # 按实体分组（这里简化处理，实际可能需要更复杂的相似度计算）
         groups: dict[str, list[Fact]] = {}
@@ -309,7 +311,9 @@ class FactMerger:
                 )
             )
         )
-        facts = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        facts = await scalars_result.all()
 
         # 按类型分组
         by_type: dict[str, list[Fact]] = {}

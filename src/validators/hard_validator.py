@@ -416,7 +416,7 @@ class HardValidator:
             query,
             {"project_id": project_id, "names": character_names},
         )
-        db_states = result.fetchall()
+        db_states = await result.fetchall()
 
         # 构建角色名到境界的映射
         realm_map = {row[0]: row[1] for row in db_states}
@@ -493,7 +493,7 @@ class HardValidator:
             query,
             {"project_id": project_id, "names": character_names},
         )
-        db_states = result.fetchall()
+        db_states = await result.fetchall()
 
         # 过滤出死亡角色
         dead_characters = [(row[0], row[2]) for row in db_states if row[1] == "dead"]
@@ -518,7 +518,7 @@ class HardValidator:
             revival_query,
             {"project_id": project_id, "names": dead_names},
         )
-        revival_rows = revival_result.fetchall()
+        revival_rows = await revival_result.fetchall()
 
         # 构建有复活设定的角色集合
         revived_names = set()
@@ -580,7 +580,7 @@ class HardValidator:
             query,
             {"project_id": project_id, "names": character_names},
         )
-        db_states = result.fetchall()
+        db_states = await result.fetchall()
 
         # 构建角色名到功法列表的映射
         techniques_map = {}
@@ -646,7 +646,7 @@ class HardValidator:
                 query,
                 {"project_id": project_id, "item": item.name},
             )
-            consumed = result.fetchone()
+            consumed = await result.fetchone()
 
             if consumed and consumed[0] < chapter_number:
                 conflicts.append(
@@ -751,7 +751,9 @@ class HardValidator:
                 ProjectSetting.setting_type == "world",
             )
         )
-        world_settings = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        world_settings = await scalars_result.all()
 
         for setting in world_settings:
             content = setting.content
@@ -924,7 +926,7 @@ class HardValidator:
             query,
             {"project_id": project_id},
         )
-        latest_timeline = result.fetchone()
+        latest_timeline = await result.fetchone()
 
         if not latest_timeline:
             # 如果没有时间线记录，无法检查

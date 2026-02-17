@@ -315,7 +315,9 @@ class ForeshadowingService:
                 )
             )
         )
-        pending = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        pending = await scalars_result.all()
 
         if pending:
             logger.info(
@@ -356,7 +358,9 @@ class ForeshadowingService:
                 )
             )
         )
-        foreshadowings = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        foreshadowings = await scalars_result.all()
 
         for foreshadowing in foreshadowings:
             current_status = ForeshadowingStatus(foreshadowing.status)
@@ -440,7 +444,9 @@ class ForeshadowingService:
         result = await self.db.execute(
             select(Foreshadowing).where(Foreshadowing.project_id == project_id)
         )
-        foreshadowings = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        foreshadowings = await scalars_result.all()
 
         # 按状态统计
         by_status: dict[str, int] = {
@@ -515,7 +521,9 @@ class ForeshadowingService:
                 )
             )
         )
-        pending = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        pending = await scalars_result.all()
 
         # 检查是否有多个伏笔需要在同一章回收
         if len(pending) > 5:
@@ -535,7 +543,9 @@ class ForeshadowingService:
                 )
             )
         )
-        all_with_resolution = all_result.scalars().all()
+        scalars_result = await all_result.scalars()
+
+        all_with_resolution = await scalars_result.all()
 
         # 按回收章节分组
         by_chapter: dict[int, list] = {}
@@ -584,7 +594,9 @@ class ForeshadowingService:
                 )
             )
         )
-        plant_items = plant_result.scalars().all()
+        scalars_result = await plant_result.scalars()
+
+        plant_items = await scalars_result.all()
 
         # 2. 需要提示的伏笔（hinted 状态，接近回收章节）
         hint_result = await self.db.execute(
@@ -600,7 +612,9 @@ class ForeshadowingService:
                 )
             )
         )
-        hint_candidates = hint_result.scalars().all()
+        scalars_result = await hint_result.scalars()
+
+        hint_candidates = await scalars_result.all()
 
         # 筛选出需要在本章提示的伏笔（接近回收章节）
         hint_items = []
@@ -623,7 +637,9 @@ class ForeshadowingService:
                 )
             )
         )
-        resolve_items = resolve_result.scalars().all()
+        scalars_result = await resolve_result.scalars()
+
+        resolve_items = await scalars_result.all()
 
         return {
             "project_id": project_id,

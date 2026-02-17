@@ -11,6 +11,7 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from "react";
+import { Loader2, Play, Square, CheckCircle, XCircle, RefreshCw } from "lucide-react";
 import {
   startFullPipeline,
   getFullPipelineStatus,
@@ -57,6 +58,7 @@ export default function FullPipelinePanel({
   const [status, setStatus] = useState<FullPipelineStatus | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const stopPollingRef = useRef<(() => void) | null>(null);
 
   // 清理轮询
@@ -90,6 +92,7 @@ export default function FullPipelinePanel({
   // 开始生成
   const handleStart = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const response = await startFullPipeline(projectId);
       if (response.success) {
@@ -101,27 +104,38 @@ export default function FullPipelinePanel({
           },
           (finalStatus) => {
             setStatus(finalStatus);
+            setIsLoading(false);
             onComplete?.(finalStatus);
           },
           (error) => {
             console.error("Pipeline error:", error);
+            setError(error.message);
+            setIsLoading(false);
             onError?.(error);
           },
           2000
         );
         onStart?.();
+      } else {
+        // API 返回错误
+        setError(response.message || "启动失败，请稍后重试");
+        setIsLoading(false);
       }
     } catch (error) {
       console.error("Failed to start pipeline:", error);
-      onError?.(error instanceof Error ? error : new Error(String(error)));
-    } finally {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      setError(errorMessage);
       setIsLoading(false);
+      onError?.(error instanceof Error ? error : new Error(String(error)));
     }
+    // 注意：不要在这里 finally setIsLoading(false)
+    // 因为轮询开始后，loading 状态应该保持直到完成或失败
   }, [projectId, onStart, onComplete, onError]);
 
   // 取消生成
   const handleCancel = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       await cancelFullPipeline(projectId);
       if (stopPollingRef.current) {
@@ -131,6 +145,8 @@ export default function FullPipelinePanel({
       await fetchStatus();
     } catch (error) {
       console.error("Failed to cancel pipeline:", error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -138,7 +154,7 @@ export default function FullPipelinePanel({
 
   // 计算进度
   const phase = (status?.status as Phase) || "idle";
-  const isRunning = phase === "running";
+  const isRunning = phase === "running" || isLoading;
   const currentPhase = status?.currentPhase || "";
   const chaptersTotal = status?.chaptersTotal || totalChapters;
   const chaptersCompleted = status?.chaptersCompleted || completedChapters;
@@ -154,25 +170,31 @@ export default function FullPipelinePanel({
   return (
     <div className="surface-card rounded-2xl shadow-card overflow-hidden">
       {/* 头部 */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+      <div className="flex items-center justify-between p-4 border-b border-white/10">
         <div className="flex items-center gap-3">
           {isRunning ? (
-            <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
+            <Loader2 className="w-5 h-5 text-ember animate-spin" />
           ) : phase === "completed" ? (
-            <div className="w-3 h-3 bg-green-500 rounded-full" />
+            <CheckCircle className="w-5 h-5 text-green-500" />
           ) : phase === "failed" || phase === "cancelled" ? (
-            <div className="w-3 h-3 bg-red-500 rounded-full" />
+            <XCircle className="w-5 h-5 text-red-500" />
           ) : (
-            <div className="w-3 h-3 bg-gray-300 rounded-full" />
+            <Play className="w-5 h-5 text-muted" />
           )}
-          <h3 className="font-semibold">
-            {isRunning ? "正在生成..." : phase === "completed" ? "生成完成" : "一键生成"}
+          <h3 className="font-semibold text-shell">
+            {isLoading && phase === "idle"
+              ? "正在启动..."
+              : isRunning && status?.status === "running"
+                ? "正在生成..."
+                : phase === "completed"
+                  ? "生成完成"
+                  : "一键生成"}
           </h3>
         </div>
-        {isRunning && (
+        {isRunning && status?.status === "running" && (
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className="text-sm text-muted hover:text-foreground"
+            className="text-sm text-muted hover:text-shell transition-colors"
           >
             {isMinimized ? "展开" : "最小化"}
           </button>
@@ -183,17 +205,17 @@ export default function FullPipelinePanel({
       {!isMinimized && (
         <div className="p-4 space-y-4">
           {/* 空闲状态：显示开始按钮 */}
-          {phase === "idle" && (
+          {(phase === "idle" && !isLoading) && (
             <div className="text-center py-6">
               <p className="text-muted mb-4">
                 点击下方按钮开始执行完整流水线（M01→M14），生成全部目标章节。
               </p>
               <button
                 onClick={handleStart}
-                disabled={isLoading}
-                className="px-8 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                className="inline-flex items-center gap-2 px-8 py-3 bg-ember text-ink rounded-xl font-semibold hover:bg-ember/90 transition-all duration-200 shadow-lg hover:shadow-xl"
               >
-                {isLoading ? "启动中..." : "开始生成"}
+                <Play className="w-5 h-5" />
+                开始生成
               </button>
               <p className="text-xs text-muted mt-2">
                 目标章节数：{chaptersTotal} 章
@@ -201,13 +223,42 @@ export default function FullPipelinePanel({
             </div>
           )}
 
+          {/* 启动中状态：显示加载动画 */}
+          {(phase === "idle" && isLoading) && (
+            <div className="text-center py-8">
+              <div className="inline-flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-ember/10">
+                <Loader2 className="w-8 h-8 text-ember animate-spin" />
+              </div>
+              <p className="font-medium text-shell mb-1">正在启动生成任务...</p>
+              <p className="text-sm text-muted">请稍候，正在准备引擎</p>
+            </div>
+          )}
+
+          {/* 错误提示 */}
+          {error && (
+            <div className="flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
+              <XCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
+              <div className="flex-1">
+                <p className="text-sm font-medium text-red-500">发生错误</p>
+                <p className="text-xs text-red-400 mt-1">{error}</p>
+              </div>
+              <button
+                onClick={() => setError(null)}
+                className="text-red-400 hover:text-red-500"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
           {/* 运行中状态：显示进度 */}
-          {isRunning && (
+          {isRunning && status?.status === "running" && (
             <>
               {/* 当前阶段 */}
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted">当前阶段</span>
-                <span className="font-medium">
+                <span className="font-medium flex items-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-ember" />
                   {PHASE_LABELS[currentPhase as Phase] || currentPhase}
                 </span>
               </div>
@@ -231,7 +282,7 @@ export default function FullPipelinePanel({
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div
-                      className="bg-primary h-2 rounded-full transition-all duration-300"
+                      className="bg-ember h-2 rounded-full transition-all duration-300"
                       style={{ width: `${chapterProgress}%` }}
                       role="progressbar"
                       aria-valuenow={chapterProgress}
@@ -250,26 +301,32 @@ export default function FullPipelinePanel({
               {/* 取消按钮 */}
               <button
                 onClick={handleCancel}
-                disabled={isLoading}
-                className="w-full py-2 px-4 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 disabled:opacity-50 transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 border border-red-300 text-red-600 rounded-xl hover:bg-red-50 transition-colors"
               >
-                {isLoading ? "取消中..." : "取消生成"}
+                <Square className="w-4 h-4" />
+                取消生成
               </button>
             </>
           )}
 
           {/* 完成状态 */}
           {phase === "completed" && (
-            <div className="text-center py-4">
-              <div className="text-green-600 text-4xl mb-2">✓</div>
-              <p className="font-medium text-green-600">生成完成！</p>
+            <div className="text-center py-6">
+              <div className="inline-flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-green-500/10">
+                <CheckCircle className="w-8 h-8 text-green-500" />
+              </div>
+              <p className="font-medium text-green-600 text-lg">生成完成！</p>
               <p className="text-sm text-muted mt-1">
                 已生成 {chaptersCompleted} 章
               </p>
               <button
-                onClick={() => setStatus(null)}
-                className="mt-4 px-4 py-2 text-sm text-primary hover:underline"
+                onClick={() => {
+                  setStatus(null);
+                  setError(null);
+                }}
+                className="mt-4 inline-flex items-center gap-2 px-4 py-2 text-sm text-ember hover:bg-ember/10 rounded-lg transition-colors"
               >
+                <RefreshCw className="w-4 h-4" />
                 重新开始
               </button>
             </div>
@@ -277,18 +334,24 @@ export default function FullPipelinePanel({
 
           {/* 失败状态 */}
           {(phase === "failed" || phase === "cancelled") && (
-            <div className="text-center py-4">
-              <div className="text-red-600 text-4xl mb-2">✗</div>
-              <p className="font-medium text-red-600">
+            <div className="text-center py-6">
+              <div className="inline-flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-red-500/10">
+                <XCircle className="w-8 h-8 text-red-500" />
+              </div>
+              <p className="font-medium text-red-600 text-lg">
                 {phase === "cancelled" ? "已取消" : "生成失败"}
               </p>
-              {status?.error && (
-                <p className="text-sm text-muted mt-1">{status.error}</p>
+              {(status?.error || error) && (
+                <p className="text-sm text-muted mt-1">{status?.error || error}</p>
               )}
               <button
-                onClick={handleStart}
-                className="mt-4 px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-primary/90"
+                onClick={() => {
+                  setError(null);
+                  handleStart();
+                }}
+                className="mt-4 inline-flex items-center gap-2 px-6 py-2 bg-ember text-ink rounded-lg font-medium hover:bg-ember/90 transition-colors"
               >
+                <RefreshCw className="w-4 h-4" />
                 重新开始
               </button>
             </div>

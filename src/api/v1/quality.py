@@ -130,7 +130,7 @@ async def list_quality_reports(
     )
     scalars_result = await result.scalars()
 
-    reports = scalars_result.all()
+    reports = await scalars_result.all()
 
     items = [QualityReportDetail.model_validate(r) for r in reports]
 
@@ -188,7 +188,9 @@ async def get_quality_metrics(
     issues_result = await db.execute(
         select(QualityReport).where(QualityReport.project_id == project_id)
     )
-    reports = issues_result.scalars().all()
+    scalars_result = await issues_result.scalars()
+
+    reports = await scalars_result.all()
 
     issue_counts: dict[str, int] = {}
     for report in reports:
@@ -274,7 +276,7 @@ async def list_quality_rules(
     )
     scalars_result = await result.scalars()
 
-    rules = scalars_result.all()
+    rules = await scalars_result.all()
 
     items = [QualityRuleDetail.model_validate(r) for r in rules]
 
@@ -343,7 +345,7 @@ async def list_reader_feedback(
     )
     scalars_result = await result.scalars()
 
-    feedback_list = scalars_result.all()
+    feedback_list = await scalars_result.all()
 
     items = [ReaderFeedbackDetail.model_validate(f) for f in feedback_list]
 

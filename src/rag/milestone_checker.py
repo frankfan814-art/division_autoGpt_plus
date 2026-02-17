@@ -167,7 +167,9 @@ class MilestoneChecker:
                 )
             )
         )
-        facts = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        facts = await scalars_result.all()
 
         # 按类型分组
         by_type: dict[str, list[Fact]] = {}
@@ -217,7 +219,9 @@ class MilestoneChecker:
                 )
             )
         )
-        states = result.scalars().all()
+        scalars_result = await result.scalars()
+
+        states = await scalars_result.all()
 
         # 按人物分组
         by_character: dict[str, list[CharacterState]] = {}

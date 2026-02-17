@@ -1,6 +1,6 @@
-import Topbar from "../../../../../components/layout/Topbar";
-import Section from "../../../../../components/common/Section";
-import CharacterEditor from "../../../../../components/characters/CharacterEditor";
+import Topbar from "../../../../components/layout/Topbar";
+import Section from "../../../../components/common/Section";
+import CharacterEditor from "../../../../components/characters/CharacterEditor";
 import { getCharacters } from "../../../../../lib/api/characters";
 
 interface PageProps {
